@@ -1,0 +1,30 @@
+{
+  "metadata": {
+    "name": "Tongrenxiaoshuo",
+    "author": "Vearn",
+    "version": 1,
+    "source": "https://m.tongrenxiaoshuo.com",
+    "description": "TongrenXiaoshuo - Fanfiction novel reader",
+    "locale": "zh",
+    "regexp": "(https?://)?(m\\.)?tongrenxiaoshuo\\.com/b/[^/]+/?",
+    "type": "novel",
+    "nsfw": true,
+    "encrypt": true
+  },
+  "script": {
+    "home": "home.js",
+    "search": "search.js",
+    "detail": "detail.js",
+    "page": "page.js",
+    "toc": "toc.js",
+    "chap": "chap.js"
+  },
+  "config": {
+    "DOMAIN": {
+      "title": "Domain",
+      "default": "https://m.tongrenxiaoshuo.com",
+      "mode": "input",
+      "format": "text"
+    }
+  }
+}
