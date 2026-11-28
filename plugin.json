@@ -51,7 +51,7 @@
         {
         "name": "AlicesW",
         "author": "Vearn",
-        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/alicesw/plugin.zip",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/alicesw/alicesw.zip",
         "version": 1,
         "source": "https://www.alicesw.com",
         "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/alicesw/icon.png",
@@ -62,7 +62,7 @@
         {
         "name": "TongrenXiaoshuo",
         "author": "Vearn",
-        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/tongrenxiaoshuo/plugin.zip",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/tongrenxiaoshuo/tongrenxiaoshuo.zip",
         "version": 1,
         "source": "https://m.tongrenxiaoshuo.com",
         "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/tongrenxiaoshuo/icon.png",
