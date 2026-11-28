@@ -1,12 +1,12 @@
 {
   "metadata": {
-    "name": "AlicesW",
+    "name": "Alicesw",
     "author": "Vearn",
     "version": 2,
     "source": "https://www.alicesw.com",
-    "description": "AlicesW - Truyện chữ R18 tiếng Trung",
+    "description": "Alicesw - Truyện chữ R18 tiếng Trung",
     "locale": "zh-CN",
-    "regexp": "^https?:\/\/(?:www\.)?alicesw\.(?:com|tw)\/books\/(\d+)\/?$",
+    "regexp": "(https?://)?(www\\.)?alicesw\\.(com|tw)/books/[^/]+/?",
     "type": "novel",
     "nsfw": true,
     "encrypt": true
