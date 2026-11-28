@@ -27,17 +27,6 @@
         "locale": "zh_CN"
         },
         {
-        "name": "Đồng nhân xã",
-        "author": "Vearn",
-        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/TongRenShe/plugin.zip",
-        "version": 6,
-        "source": "https://m.tongrenshe.cc",
-        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/TongRenShe/icon.png",
-        "description": "Đọc truyện trên trang https://m.tongrenshe.cc",
-        "type": "chinese_novel",
-        "locale": "zh_CN"
-        },
-        {
         "name": "ilwxs",
         "author": "Vearn",
         "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/ilwxs/plugin.zip",
@@ -56,6 +45,28 @@
         "source": "https://www.qbtr.cc",
         "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/qbtr/icon.png",
         "description": "Đọc truyện trên trang https://www.qbtr.cc",
+        "type": "chinese_novel",
+        "locale": "zh_CN"
+        },
+        {
+        "name": "AlicesW",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/alicesw/plugin.zip",
+        "version": 1,
+        "source": "https://www.alicesw.com",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/alicesw/icon.png",
+        "description": "AlicesW - Truyện chữ R18 tiếng Trung",
+        "type": "chinese_novel",
+        "locale": "zh_CN"
+        },
+        {
+        "name": "TongrenXiaoshuo",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/tongrenxiaoshuo/plugin.zip",
+        "version": 1,
+        "source": "https://m.tongrenxiaoshuo.com",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/tongrenxiaoshuo/icon.png",
+        "description": "TongrenXiaoshuo - Fanfiction novel reader",
         "type": "chinese_novel",
         "locale": "zh_CN"
         }
