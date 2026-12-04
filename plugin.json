@@ -98,10 +98,54 @@
         "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/niepo/niepo.zip",
         "version": 1,
         "source": "https://m.niepo.net",
-        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/18xnieposb/icon.png",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/niepo/icon.png",
         "description": "niepo",
         "type": "chinese_novel",
         "locale": "zh_CN"
+        },
+        {
+        "name": "kakuyomu",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/kakuyomu/kakuyomu.zip",
+        "version": 1,
+        "source": "https://kakuyomu.jp/",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/kakuyomu/icon.png",
+        "description": "kakuyomu",
+        "type": "chinese_novel",
+        "locale": "jp"
+        },
+        {
+        "name": "syosetu",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/syosetu/syosetu.zip",
+        "version": 3,
+        "source": "https://syosetu.com/",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/syosetu/icon.png",
+        "description": "syosetu",
+        "type": "chinese_novel",
+        "locale": "jp"
+        },
+        {
+        "name": "mangaball",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/mangaball/mangaball.zip",
+        "version": 1,
+        "source": "https://mangaball.net/",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/mangaball/icon.png",
+        "description": "mangaball",
+        "type": "chinese_novel",
+        "locale": "en-us"
+        },
+        {
+        "name": "roliascan",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/roliascan/roliascan.zip",
+        "version": 3,
+        "source": "https://mangaball.net/",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/roliascan/icon.png",
+        "description": "roliascan",
+        "type": "chinese_novel",
+        "locale": "en-us"
         }
     ]
 }
