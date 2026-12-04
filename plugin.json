@@ -112,7 +112,7 @@
         "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/kakuyomu/icon.png",
         "description": "kakuyomu",
         "type": "japanese_novel",
-        "locale": "jp"
+        "locale": "ja-jp"
         },
         {
         "name": "syosetu",
@@ -123,7 +123,7 @@
         "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/syosetu/icon.png",
         "description": "syosetu",
         "type": "japanese_novel",
-        "locale": "jp"
+        "locale": "ja-jp"
         },
         {
         "name": "mangaball",
