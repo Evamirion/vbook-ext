@@ -1,0 +1,21 @@
+{
+  "metadata": {
+    "name": "涅破小说网 (m.niepo.net)",
+    "author": "Vearn",
+    "version": 1,
+    "source": "https://m.niepo.net",
+    "regexp": "(www\\.|m\\.)?niepo\\.net/html/\\d+/\\d+/?",
+    "description": "Đọc truyện chữ tiếng Trung trên m.niepo.net",
+    "locale": "zh_CN",
+    "language": "javascript",
+    "type": "chinese_novel"
+  },
+  "script": {
+    "home": "home.js",
+    "genre": "genre.js",
+    "detail": "detail.js",
+    "search": "search.js",
+    "toc": "toc.js",
+    "chap": "chap.js"
+  }
+}
