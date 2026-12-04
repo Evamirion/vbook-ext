@@ -90,6 +90,16 @@
         "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/18xsb/icon.png",
         "description": "18xsb",
         "type": "chinese_novel",
+        "locale": "zh_CN",
+        {
+        "name": "niepo",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/niepo/niepo.zip",
+        "version": 1,
+        "source": "https://m.niepo.net",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/18xnieposb/icon.png",
+        "description": "niepo",
+        "type": "chinese_novel",
         "locale": "zh_CN"
         }
     ]
