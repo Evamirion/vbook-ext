@@ -1,0 +1,21 @@
+{
+  "metadata": {
+    "name": "18小说 (18xsb)",
+    "author": "vBook",
+    "version": 1,
+    "source": "https://18xsb.com",
+    "regexp": "(www\\.)?18xsb\\.com/book/\\d+/?",
+    "description": "Đọc truyện chữ tiếng Trung trên 18xsb.com",
+    "locale": "zh_CN",
+    "language": "javascript",
+    "type": "chinese_novel"
+  },
+  "script": {
+    "home": "home.js",
+    "genre": "genre.js",
+    "detail": "detail.js",
+    "search": "search.js",
+    "toc": "toc.js",
+    "chap": "chap.js"
+  }
+}

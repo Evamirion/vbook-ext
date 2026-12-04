@@ -1,0 +1,21 @@
+{
+  "metadata": {
+    "name": "九库书屋 (9ksw)",
+    "author": "vBook",
+    "version": 7,
+    "source": "https://9ksw.com",
+    "regexp": "(www\\.)?9ksw\\.com/novel\\d+/?",
+    "description": "Đọc truyện chữ tiếng Trung trên 9ksw.com",
+    "locale": "zh_CN",
+    "language": "javascript",
+    "type": "chinese_novel"
+  },
+  "script": {
+    "home": "home.js",
+    "genre": "genre.js",
+    "detail": "detail.js",
+    "search": "search.js",
+    "toc": "toc.js",
+    "chap": "chap.js"
+  }
+}
