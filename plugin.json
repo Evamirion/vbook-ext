@@ -69,6 +69,28 @@
         "description": "TongrenXiaoshuo - Fanfiction novel reader",
         "type": "chinese_novel",
         "locale": "zh_CN"
+        },
+        {
+        "name": "9ksw",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/9ksw/9ksw.zip",
+        "version": 1,
+        "source": "https://9ksw.com",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/9ksw/icon.png",
+        "description": "9ksw",
+        "type": "chinese_novel",
+        "locale": "zh_CN"
+        },
+        {
+        "name": "18xsb",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/18xsb/18xsb.zip",
+        "version": 1,
+        "source": "https://18xsb.com",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/18xsb/icon.png",
+        "description": "18xsb",
+        "type": "chinese_novel",
+        "locale": "zh_CN"
         }
     ]
 }
