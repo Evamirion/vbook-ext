@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "九库书屋 (9ksw)",
-    "author": "vBook",
+    "author": "Vearn",
     "version": 7,
     "source": "https://9ksw.com",
     "regexp": "(www\\.)?9ksw\\.com/novel\\d+/?",

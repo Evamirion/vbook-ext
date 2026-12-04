@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "18小说 (18xsb)",
-    "author": "vBook",
+    "author": "Vearn",
     "version": 1,
     "source": "https://18xsb.com",
     "regexp": "(www\\.)?18xsb\\.com/book/\\d+/?",
