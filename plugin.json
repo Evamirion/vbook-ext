@@ -111,7 +111,7 @@
         "source": "https://kakuyomu.jp/",
         "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/kakuyomu/icon.png",
         "description": "kakuyomu",
-        "type": "chinese_novel",
+        "type": "japanese_novel",
         "locale": "jp"
         },
         {
@@ -122,7 +122,7 @@
         "source": "https://syosetu.com/",
         "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/syosetu/icon.png",
         "description": "syosetu",
-        "type": "chinese_novel",
+        "type": "japanese_novel",
         "locale": "jp"
         },
         {
@@ -133,7 +133,7 @@
         "source": "https://mangaball.net/",
         "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/mangaball/icon.png",
         "description": "mangaball",
-        "type": "chinese_novel",
+        "type": "comic",
         "locale": "en-us"
         },
         {
@@ -144,7 +144,7 @@
         "source": "https://mangaball.net/",
         "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/roliascan/icon.png",
         "description": "roliascan",
-        "type": "chinese_novel",
+        "type": "comic",
         "locale": "en-us"
         }
     ]
