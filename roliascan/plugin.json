@@ -1,0 +1,30 @@
+{
+  "metadata": {
+    "name": "Rolia Scan",
+    "author": "Vearn",
+    "version": 3,
+    "source": "https://roliascan.com",
+    "description": "Đọc manga, manhwa, manhua tiếng Anh từ Rolia Scan",
+    "locale": "en",
+    "regexp": "(https?://)?(www\\.)?roliascan\\.com/manga/[^/]+/?",
+    "type": "comic",
+    "nsfw": false,
+    "encrypt": false
+  },
+  "script": {
+    "home": "home.js",
+    "genre": "genre.js",
+    "search": "search.js",
+    "detail": "detail.js",
+    "toc": "toc.js",
+    "chap": "chap.js"
+  },
+  "config": {
+    "DOMAIN": {
+      "title": "Domain",
+      "default": "https://roliascan.com",
+      "mode": "input",
+      "format": "text"
+    }
+  }
+}

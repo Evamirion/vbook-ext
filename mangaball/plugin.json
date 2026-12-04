@@ -1,0 +1,51 @@
+{
+  "metadata": {
+    "name": "MangaBall",
+    "author": "Vearn",
+    "version": 1,
+    "source": "https://mangaball.net",
+    "description": "MangaBall (Mở khóa 18+ · Tùy chọn lọc ngôn ngữ VI/EN trong cài đặt)",
+    "locale": "vi",
+    "regexp": "(https?://)?(www\\.)?mangaball\\.(net|com)/title-detail/[^/]+/?",
+    "type": "comic",
+    "nsfw": true,
+    "encrypt": false
+  },
+  "script": {
+    "home": "home.js",
+    "genre": "genre.js",
+    "search": "search.js",
+    "detail": "detail.js",
+    "toc": "toc.js",
+    "chap": "chap.js"
+  },
+  "config": {
+    "DOMAIN": {
+      "title": "Domain",
+      "default": "https://mangaball.net",
+      "mode": "input",
+      "format": "text"
+    },
+    "ENABLE_LANG_FILTER": {
+      "title": "Bật lọc ngôn ngữ",
+      "subtitle": "Bật để chỉ lấy truyện/chương theo ngôn ngữ đã chọn bên dưới",
+      "default": "true",
+      "mode": "toggle"
+    },
+    "CHAPTER_LANG": {
+      "title": "Ngôn ngữ lọc",
+      "default": "vi",
+      "values": [
+        "vi",
+        "en"
+      ],
+      "mode": "select"
+    },
+    "FILTER_SEARCH_LANG": {
+      "title": "Lọc ngôn ngữ ở danh sách & tìm kiếm",
+      "subtitle": "Tắt để hiện tất cả truyện và chỉ lọc ngôn ngữ trong mục lục chương",
+      "default": "true",
+      "mode": "toggle"
+    }
+  }
+}

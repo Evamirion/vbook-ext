@@ -1,0 +1,30 @@
+{
+  "metadata": {
+    "name": "Syosetu (小説家になろう)",
+    "author": "Vearn",
+    "version": 3,
+    "source": "https://syosetu.com",
+    "description": "Đọc Light Novel / Web Novel tiếng Nhật từ 小説家になろう (syosetu.com)",
+    "locale": "ja-jp",
+    "regexp": "(https?://)?ncode\\.syosetu\\.com/n[0-9a-z]+/?",
+    "type": "novel",
+    "nsfw": false,
+    "encrypt": false
+  },
+  "script": {
+    "home": "home.js",
+    "genre": "genre.js",
+    "search": "search.js",
+    "detail": "detail.js",
+    "toc": "toc.js",
+    "chap": "chap.js"
+  },
+  "config": {
+    "DOMAIN": {
+      "title": "Domain",
+      "default": "https://ncode.syosetu.com",
+      "mode": "input",
+      "format": "text"
+    }
+  }
+}
