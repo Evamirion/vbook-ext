@@ -79,7 +79,7 @@
         "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/9ksw/icon.png",
         "description": "9ksw",
         "type": "chinese_novel",
-        "locale": "zh_CN"
+        "locale": "zh_CN",
         },
         {
         "name": "18xsb",
@@ -91,6 +91,7 @@
         "description": "18xsb",
         "type": "chinese_novel",
         "locale": "zh_CN",
+        },
         {
         "name": "niepo",
         "author": "Vearn",
