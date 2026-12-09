@@ -1,29 +1,162 @@
 {
   "metadata": {
-    "name": "八叉书库 (bxsk)",
     "author": "Vearn",
-    "version": 1,
-    "source": "https://www.bxsk.net",
-    "description": "八叉书库 - 免费小说阅读 (bxsk.net)",
-    "locale": "zh-CN",
-    "regexp": "(https?://)?(www\\.)?(bxsk\\.net|bacsk\\.com|baxsk\\.com|bcshuku\\.com|bxsk\\.cc)/novel\\d+/?",
-    "type": "novel",
-    "nsfw": true
+    "description": "Nghịch code"
   },
-  "script": {
-    "home": "home.js",
-    "genre": "genre.js",
-    "search": "search.js",
-    "detail": "detail.js",
-    "toc": "toc.js",
-    "chap": "chap.js"
-  },
-  "config": {
-    "DOMAIN": {
-      "title": "Domain",
-      "default": "https://www.bxsk.net",
-      "mode": "input",
-      "format": "text"
-    }
-  }
+  "data": [
+        {
+        "name": "Shencou",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/Shencou/plugin.zip",
+        "version": 2,
+        "source": "https://www.shencou.com/",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/Shencou/icon.png",
+        "description": "Đọc truyện trên trang Shencou",
+        "type": "chinese_novel",
+        "locale": "zh_CN"
+        },
+        {
+        "name": "Lnovel",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/lnovel/plugin.zip",
+        "version": 4,
+        "source": "https://lnovel.org/",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/lnovel/icon.png",
+        "description": "Đọc truyện trên trang https://lnovel.org/",
+        "type": "chinese_novel",
+        "locale": "zh_CN"
+        },
+        {
+        "name": "ilwxs",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/ilwxs/plugin.zip",
+        "version": 1,
+        "source": "https://www.ilwxs.com",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/ilwxs/icon.png",
+        "description": "Đọc truyện trên trang https://www.ilwxs.com",
+        "type": "chinese_novel",
+        "locale": "zh_CN"
+        },
+        {
+        "name": "Đồng nhân tiểu thuyết",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/qbtr/plugin.zip",
+        "version": 1,
+        "source": "https://www.qbtr.cc",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/qbtr/icon.png",
+        "description": "Đọc truyện trên trang https://www.qbtr.cc",
+        "type": "chinese_novel",
+        "locale": "zh_CN"
+        },
+        {
+        "name": "AlicesW",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/alicesw/alicesw.zip",
+        "version": 4,
+        "source": "https://www.alicesw.com",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/alicesw/icon.png",
+        "description": "AlicesW - Truyện chữ R18 tiếng Trung",
+        "type": "chinese_novel",
+        "locale": "zh_CN"
+        },
+        {
+        "name": "TongrenXiaoshuo",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/tongrenxiaoshuo/tongrenxiaoshuo.zip",
+        "version": 1,
+        "source": "https://m.tongrenxiaoshuo.com",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/tongrenxiaoshuo/icon.png",
+        "description": "TongrenXiaoshuo - Fanfiction novel reader",
+        "type": "chinese_novel",
+        "locale": "zh_CN"
+        },
+        {
+        "name": "9ksw",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/9ksw/9ksw.zip",
+        "version": 1,
+        "source": "https://9ksw.com",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/9ksw/icon.png",
+        "description": "9ksw",
+        "type": "chinese_novel",
+        "locale": "zh_CN"
+        },
+        {
+        "name": "18xsb",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/18xsb/18xsb.zip",
+        "version": 1,
+        "source": "https://18xsb.com",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/18xsb/icon.png",
+        "description": "18xsb",
+        "type": "chinese_novel",
+        "locale": "zh_CN"
+        },
+        {
+        "name": "niepo",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/niepo/niepo.zip",
+        "version": 1,
+        "source": "https://m.niepo.net",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/niepo/icon.png",
+        "description": "niepo",
+        "type": "chinese_novel",
+        "locale": "zh_CN"
+        },
+        {
+        "name": "kakuyomu",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/kakuyomu/kakuyomu.zip",
+        "version": 1,
+        "source": "https://kakuyomu.jp/",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/kakuyomu/icon.png",
+        "description": "kakuyomu",
+        "type": "japanese_novel",
+        "locale": "ja-jp"
+        },
+        {
+        "name": "syosetu",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/syosetu/syosetu.zip",
+        "version": 3,
+        "source": "https://syosetu.com/",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/syosetu/icon.png",
+        "description": "syosetu",
+        "type": "japanese_novel",
+        "locale": "ja-jp"
+        },
+        {
+        "name": "mangaball",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/mangaball/mangaball.zip",
+        "version": 1,
+        "source": "https://mangaball.net/",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/mangaball/icon.png",
+        "description": "mangaball",
+        "type": "comic",
+        "locale": "en-us"
+        },
+        {
+        "name": "roliascan",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/roliascan/roliascan.zip",
+        "version": 3,
+        "source": "https://mangaball.net/",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/roliascan/icon.png",
+        "description": "roliascan",
+        "type": "comic",
+        "locale": "en-us"
+        },
+        {
+        "name": "bxsk",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/bxsk/bxsk.zip",
+        "version": 1,
+        "source": "https://www.bxsk.net",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/bxsk/icon.png",
+        "description": "bxsk",
+        "type": "chinese_novel",
+        "locale": "zh_CN"
+        }
+    ]
 }
