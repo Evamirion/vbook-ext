@@ -146,6 +146,17 @@
         "description": "roliascan",
         "type": "comic",
         "locale": "en-us"
+        },
+        {
+        "name": "bxsk",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/bxsk/bxsk.zip",
+        "version": 1,
+        "source": "https://www.bxsk.net",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/bxsk/icon.png",
+        "description": "bxsk",
+        "type": "chinese_novel",
+        "locale": "zh_CN"
         }
     ]
 }
