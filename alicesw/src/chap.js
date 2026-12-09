@@ -9,7 +9,7 @@ function execute(url) {
     if (!m) return Response.error("URL không hợp lệ");
     let data = apiGet("/chapters/" + m[1]);
     if (!data) return Response.error("Không tải được chương");
-    if (data.can_read === false) return Response.error("Chương bị khóa (cần đăng nhập/mua trên web)");
+    if (data.can_read === false) return Response.error("Chương bị khóa (hãy nhập Authorization Token trong Cài đặt ext)");
 
     // Content is plain text lines mixed with <p><img src="/api/v1/media/..."></p> blocks;
     // the site also injects zero-width watermark characters, which are stripped.

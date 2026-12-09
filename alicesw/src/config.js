@@ -1,6 +1,26 @@
 let BASE_URL = "https://www.alicesw.com";
 try {
-    if (DOMAIN) BASE_URL = DOMAIN.replace(/\/+$/, "");
+    if (typeof DOMAIN !== "undefined" && DOMAIN) {
+        BASE_URL = String(DOMAIN).trim().replace(/\/+$/, "");
+    }
+} catch (error) {
+}
+
+let USER_TOKEN = "";
+try {
+    if (typeof TOKEN !== "undefined" && TOKEN) {
+        USER_TOKEN = String(TOKEN).trim()
+            .replace(/^authorization\s*:\s*/i, "")
+            .replace(/^bearer\s+/i, "");
+    }
+} catch (error) {
+}
+
+let USER_COOKIE = "";
+try {
+    if (typeof COOKIE !== "undefined" && COOKIE) {
+        USER_COOKIE = String(COOKIE).trim().replace(/^cookie\s*:\s*/i, "");
+    }
 } catch (error) {
 }
 
@@ -24,7 +44,18 @@ function absUrl(path) {
 
 // The site is a Next.js SPA; all data comes from its public JSON API ({code:200, data}).
 function apiGet(path) {
-    let response = fetch(apiUrl(path), { headers: { "Accept": "application/json" } });
+    let headers = {
+        "Accept": "application/json",
+        "Referer": BASE_URL + "/",
+        "Origin": BASE_URL
+    };
+    if (USER_TOKEN) {
+        headers["Authorization"] = "Bearer " + USER_TOKEN;
+    }
+    if (USER_COOKIE) {
+        headers["Cookie"] = USER_COOKIE;
+    }
+    let response = fetch(apiUrl(path), { headers: headers });
     if (!response.ok) return null;
     let json = response.json();
     if (!json || Number(json.code) !== 200) return null;

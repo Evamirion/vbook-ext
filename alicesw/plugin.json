@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Alicesw",
     "author": "Vearn",
-    "version": 2,
+    "version": 4,
     "source": "https://www.alicesw.com",
     "description": "Alicesw - Truyện chữ R18 tiếng Trung",
     "locale": "zh-CN",
@@ -23,6 +23,18 @@
     "DOMAIN": {
       "title": "Domain",
       "default": "https://www.alicesw.com",
+      "mode": "input",
+      "format": "text"
+    },
+    "TOKEN": {
+      "title": "Authorization Token (Bearer)",
+      "default": "",
+      "mode": "input",
+      "format": "text"
+    },
+    "COOKIE": {
+      "title": "Cookie (tùy chọn)",
+      "default": "",
       "mode": "input",
       "format": "text"
     }
