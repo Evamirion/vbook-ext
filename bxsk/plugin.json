@@ -1,15 +1,14 @@
 {
   "metadata": {
-    "name": "Alicesw",
+    "name": "八叉书库 (bxsk)",
     "author": "Vearn",
-    "version": 2,
-    "source": "https://www.alicesw.com",
-    "description": "Alicesw - Truyện chữ R18 tiếng Trung",
+    "version": 1,
+    "source": "https://www.bxsk.net",
+    "description": "八叉书库 - 免费小说阅读 (bxsk.net)",
     "locale": "zh-CN",
-    "regexp": "(https?://)?(www\\.)?alicesw\\.(com|tw)/books/[^/]+/?",
+    "regexp": "(https?://)?(www\\.)?(bxsk\\.net|bacsk\\.com|baxsk\\.com|bcshuku\\.com|bxsk\\.cc)/novel\\d+/?",
     "type": "novel",
-    "nsfw": true,
-    "encrypt": true
+    "nsfw": true
   },
   "script": {
     "home": "home.js",
@@ -22,7 +21,7 @@
   "config": {
     "DOMAIN": {
       "title": "Domain",
-      "default": "https://www.alicesw.com",
+      "default": "https://www.bxsk.net",
       "mode": "input",
       "format": "text"
     }
