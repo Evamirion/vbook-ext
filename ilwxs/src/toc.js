@@ -13,67 +13,88 @@ function resolveUrl(href, pageUrl) {
     return base + href;
 }
 
-function execute(url) {
-    let response = fetch(url);
-    if (!response || !response.ok) return null;
-    let doc = response.html("utf-8");
-    const data = [];
+function extractChaptersFromDoc(doc, pageUrl) {
+    var data = [];
+    var dl = doc.select("div#list dl").first();
+    var dlHtml = dl ? String(dl.html() || "") : "";
 
-    let dtList = doc.select("div#list dl dt");
-    if (dtList.size() >= 2) {
-        // Bỏ qua khối chương mới nhất (8 chương đầu nằm giữa <dt> thứ 1 và <dt> thứ 2)
-        let children = doc.select("div#list dl").first().children();
-        let dtSeen = 0;
-        for (let i = 0; i < children.size(); i++) {
-            let el = children.get(i);
-            let tag = String(el.tagName()).toLowerCase();
-            if (tag === "dt") {
-                dtSeen++;
-            } else if (tag === "dd" && dtSeen >= 2) {
-                let a = el.select("a").first();
-                if (a) {
-                    let href = a.attr("href");
-                    if (href) {
-                        data.push({
-                            name: a.text(),
-                            url: resolveUrl(href, url),
-                            host: base_url
-                        });
-                    }
-                }
-            }
-        }
-    }
-
-    // Fallback nếu trang không có đủ 2 thẻ <dt>: lọc trùng các chương đầu bị lặp lại ở cuối
-    if (data.length === 0) {
-        let allItems = [];
-        let seenTail = {};
-        let dds = doc.select("div#list dl dd");
-        for (let i = 0; i < dds.size(); i++) {
-            let a = dds.get(i).select("a").first();
-            if (a && a.attr("href")) {
-                allItems.push({
+    // Nếu có từ 2 thẻ <dt> trở lên: bỏ qua khối <dt> đầu tiên ("最新章节"), chỉ lấy từ <dt> thứ 2 ("正文") trở đi
+    var dtParts = dlHtml.split(/<dt\b[^>]*>/i);
+    if (dtParts.length >= 3) {
+        var bodyHtml = dtParts.slice(2).join("");
+        var bodyDoc = Html.parse("<dl>" + bodyHtml + "</dl>");
+        var links = bodyDoc.select("dd a");
+        for (var i = 0; i < links.size(); i++) {
+            var a = links.get(i);
+            var href = a.attr("href");
+            if (href) {
+                data.push({
                     name: a.text(),
-                    url: resolveUrl(a.attr("href"), url),
+                    url: resolveUrl(href, pageUrl),
                     host: base_url
                 });
             }
         }
-        if (allItems.length > 8) {
-            for (let j = 8; j < allItems.length; j++) {
-                seenTail[allItems[j].url] = true;
+    }
+
+    // Fallback nếu trang chỉ có 0 hoặc 1 thẻ <dt>: lọc bỏ các chương mới nhất bị lặp ở đầu danh sách
+    if (data.length === 0) {
+        var allLinks = doc.select("div#list dl dd a");
+        var allItems = [];
+        for (var j = 0; j < allLinks.size(); j++) {
+            var linkEl = allLinks.get(j);
+            var h = linkEl.attr("href");
+            if (h) {
+                allItems.push({
+                    name: linkEl.text(),
+                    url: resolveUrl(h, pageUrl),
+                    host: base_url
+                });
             }
-            let skipPrefix = 0;
-            while (skipPrefix < 8 && seenTail[allItems[skipPrefix].url]) {
+        }
+
+        if (allItems.length > 1) {
+            // Tìm vị trí đầu tiên không còn trùng với phần đuôi
+            var seenTail = {};
+            var maxPrefixCheck = Math.min(20, Math.floor(allItems.length / 2));
+            for (var t = maxPrefixCheck; t < allItems.length; t++) {
+                seenTail[allItems[t].url] = true;
+            }
+            var skipPrefix = 0;
+            while (skipPrefix < maxPrefixCheck && seenTail[allItems[skipPrefix].url]) {
                 skipPrefix++;
             }
-            for (let k = skipPrefix; k < allItems.length; k++) {
+            for (var k = skipPrefix; k < allItems.length; k++) {
                 data.push(allItems[k]);
             }
         } else {
-            for (let k = 0; k < allItems.length; k++) {
-                data.push(allItems[k]);
+            data = allItems;
+        }
+    }
+
+    return data;
+}
+
+function execute(url) {
+    var response = fetch(url);
+    if (!response || !response.ok) return null;
+    var doc = response.html("utf-8");
+    var data = extractChaptersFromDoc(doc, url);
+
+    // Nếu url là trang giới thiệu (/info-<id>.html) chưa có #list, thử lấy og:novel:read_url hoặc đổi sang /shu/<id>/
+    if (data.length === 0) {
+        var readUrl = String(doc.select("meta[property=og:novel:read_url]").attr("content") || "").trim();
+        if (!readUrl) {
+            var m = String(url).match(/\/info-(\d+)\.html/i);
+            if (m) {
+                readUrl = base_url.replace(/\/+$/, "") + "/shu/" + m[1] + "/";
+            }
+        }
+        if (readUrl && readUrl !== url) {
+            var resp2 = fetch(readUrl);
+            if (resp2 && resp2.ok) {
+                var doc2 = resp2.html("utf-8");
+                data = extractChaptersFromDoc(doc2, readUrl);
             }
         }
     }
