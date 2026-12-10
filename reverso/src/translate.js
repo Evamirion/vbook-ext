@@ -1,6 +1,18 @@
 var REVERSO_API = "https://api.reverso.net/translate/v1/translation";
 var REVERSO_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
+function isBookAnchorsEnabled() {
+    var val = "";
+    if (typeof localConfig !== "undefined" && localConfig.getItem) {
+        var v = localConfig.getItem("USE_BOOK_ANCHORS", "Bật");
+        if (v !== null && v !== undefined) val = String(v);
+    } else if (typeof USE_BOOK_ANCHORS !== "undefined") {
+        val = String(USE_BOOK_ANCHORS);
+    }
+    var lower = val.toLowerCase();
+    return lower !== "tắt" && lower !== "off" && lower !== "false" && lower !== "0";
+}
+
 function firstMeaning(val) {
     var s = String(val).trim();
     var slash = s.indexOf("/");
@@ -12,6 +24,7 @@ function firstMeaning(val) {
 }
 
 function collectBookAnchors() {
+    if (!isBookAnchorsEnabled()) return [];
     var merged = {};
     if (typeof localBook === "undefined" || !localBook) return [];
     try {
@@ -95,17 +108,32 @@ function applyNamePlaceholders(text) {
     return { text: out, map: map };
 }
 
+function capitalizeFirst(s) {
+    if (!s) return s;
+    return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 function restoreNamePlaceholders(text, map) {
     if (!map) return text;
-    return String(text).replace(/ ?zxq(\d{3,}) ?/gi, function (match, num) {
+    var s = String(text);
+    // Hạ chữ hoa của từ đứng ngay sau neo ở đầu câu (kể cả khi máy dịch bỏ cách hoặc thêm dấu : , -)
+    s = s.replace(/(^|[.!?\n][ \t]*|["'\u201C\u2018\u00AB\u2014\u2013\-][ \t]*)([zZ][xX][qQ]\d{3,})([ \t]*[:,\-\u2014]?[ \t]*)([A-Z\u00C0-\u1EF8])([a-z\u00E0-\u1EF9]+)(?![ \t]+[A-Z\u00C0-\u1EF8])/g, function (m, prefix, tok, sep, firstCh, rest) {
+        var space = sep ? sep : " ";
+        return prefix + tok + space + firstCh.toLowerCase() + rest;
+    });
+    // Khôi phục neo, viết hoa chữ đầu nếu neo là VietPhrase viết thường đứng đầu câu
+    s = s.replace(/(^|[.!?\n][ \t]*|["'\u201C\u2018\u00AB\u2014\u2013\-][ \t]*)?( ?)([zZ][xX][qQ](\d{3,}))( ?)/g, function (match, sentStart, leftSp, tok, num, rightSp) {
         var key = "ZXQ" + num;
         if (Object.prototype.hasOwnProperty.call(map, key)) {
-            var leftSpace = match.charAt(0) === " " ? " " : "";
-            var rightSpace = match.charAt(match.length - 1) === " " ? " " : "";
-            return leftSpace + map[key] + rightSpace;
+            var val = map[key];
+            if (sentStart) {
+                val = capitalizeFirst(val);
+            }
+            return (sentStart || "") + (leftSp || "") + val + (rightSp || "");
         }
         return match;
-    }).replace(/[ \t]{2,}/g, " ");
+    });
+    return s.replace(/[ \t]{2,}/g, " ");
 }
 
 function normalizeLang(lang) {

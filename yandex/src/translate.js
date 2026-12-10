@@ -2,6 +2,18 @@ var YANDEX_API = "https://translate.yandex.net/api/v1/tr.json";
 var YANDEX_UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
 var UCID_KEY = "yandex_ucid_v1";
 
+function isBookAnchorsEnabled() {
+    var val = "";
+    if (typeof localConfig !== "undefined" && localConfig.getItem) {
+        var v = localConfig.getItem("USE_BOOK_ANCHORS", "Bật");
+        if (v !== null && v !== undefined) val = String(v);
+    } else if (typeof USE_BOOK_ANCHORS !== "undefined") {
+        val = String(USE_BOOK_ANCHORS);
+    }
+    var lower = val.toLowerCase();
+    return lower !== "tắt" && lower !== "off" && lower !== "false" && lower !== "0";
+}
+
 function firstMeaning(val) {
     var s = String(val).trim();
     var slash = s.indexOf("/");
@@ -13,6 +25,7 @@ function firstMeaning(val) {
 }
 
 function collectBookAnchors() {
+    if (!isBookAnchorsEnabled()) return [];
     var merged = {};
     if (typeof localBook === "undefined" || !localBook) return [];
     try {
@@ -83,9 +96,9 @@ function applyNamePlaceholders(text) {
     for (var i = 0; i < entries.length; i++) {
         var entry = entries[i];
         if (out.indexOf(entry.key) !== -1) {
-            var token = "ZXQ" + pad3(idx);
+            var token = "Zxq" + pad3(idx);
             idx++;
-            map[token] = entry.val;
+            map["ZXQ" + pad3(idx)] = entry.val;
             out = out.split(entry.key).join(" " + token + " ");
         }
     }
@@ -96,17 +109,32 @@ function applyNamePlaceholders(text) {
     return { text: out, map: map };
 }
 
+function capitalizeFirst(s) {
+    if (!s) return s;
+    return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 function restoreNamePlaceholders(text, map) {
     if (!map) return text;
-    return String(text).replace(/ ?zxq(\d{3,}) ?/gi, function (match, num) {
+    var s = String(text);
+    // Hạ chữ hoa của từ đứng ngay sau neo ở đầu câu (kể cả khi máy dịch bỏ cách hoặc thêm dấu : , -)
+    s = s.replace(/(^|[.!?\n][ \t]*|["'\u201C\u2018\u00AB\u2014\u2013\-][ \t]*)([zZ][xX][qQ]\d{3,})([ \t]*[:,\-\u2014]?[ \t]*)([A-Z\u00C0-\u1EF8])([a-z\u00E0-\u1EF9]+)(?![ \t]+[A-Z\u00C0-\u1EF8])/g, function (m, prefix, tok, sep, firstCh, rest) {
+        var space = sep ? sep : " ";
+        return prefix + tok + space + firstCh.toLowerCase() + rest;
+    });
+    // Khôi phục neo, viết hoa chữ đầu nếu neo là VietPhrase viết thường đứng đầu câu
+    s = s.replace(/(^|[.!?\n][ \t]*|["'\u201C\u2018\u00AB\u2014\u2013\-][ \t]*)?( ?)([zZ][xX][qQ](\d{3,}))( ?)/g, function (match, sentStart, leftSp, tok, num, rightSp) {
         var key = "ZXQ" + num;
         if (Object.prototype.hasOwnProperty.call(map, key)) {
-            var leftSpace = match.charAt(0) === " " ? " " : "";
-            var rightSpace = match.charAt(match.length - 1) === " " ? " " : "";
-            return leftSpace + map[key] + rightSpace;
+            var val = map[key];
+            if (sentStart) {
+                val = capitalizeFirst(val);
+            }
+            return (sentStart || "") + (leftSp || "") + val + (rightSp || "");
         }
         return match;
-    }).replace(/[ \t]{2,}/g, " ");
+    });
+    return s.replace(/[ \t]{2,}/g, " ");
 }
 
 function randomHex32() {
@@ -165,9 +193,30 @@ function splitParagraphToSentences(line) {
     return out;
 }
 
+var ACRONYM_WHITELIST = /^(OK|TV|ID|AI|UI|UX|PC|HP|MP|XP|SP|AP|AD|VIP|NPC|MVP|DNA|RNA|CEO|CTO|CFO|COO|USA|UK|EU|UN|FBI|CIA|KGB|USB|PDF|API|URL|URI|HTML|CSS|JS|CPU|GPU|RAM|ROM|SSD|HDD|LED|LCD|GPS|SMS|MMS|ATM|SIM|PIN|SOS|UFO|RPG|FPS|MMO|PVP|PVE|GM|PM|AM|KG|KM|CM|MM|ML|I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII|XIII|XIV|XV|XX)$/;
+
 function postprocessText(text) {
     var s = String(text);
     s = s.replace(/([A-Za-z\u00C0-\u1EF9])([.!?;:])([A-Za-z\u00C0-\u1EF9])/g, "$1$2 $3");
+    // Hạ các từ bị viết HOA TOÀN BỘ bất thường trong câu có chữ thường (vd: MỘT CHIẾC, CỦA, ĐỘNG, VỚI)
+    if (/[a-z]/.test(s) || s !== s.toUpperCase()) {
+        s = s.replace(/(^|[.!?][ \t]*["'\u201C\u2018\u00AB]?[ \t]*|[^A-Za-z0-9\u00C0-\u1EF9])([A-Za-z\u00C0-\u1EF9]{2,})(?=$|[^A-Za-z0-9\u00C0-\u1EF9])/g, function (m, pre, w, offset) {
+            if (w !== w.toUpperCase() || w === w.toLowerCase() || ACRONYM_WHITELIST.test(w)) {
+                return m;
+            }
+            var isStart = (offset === 0 && pre === "") ||
+                /[.!?][ \t]*["'\u201C\u2018\u00AB]?[ \t]*$/.test(pre) ||
+                (offset === 0 && /^[ \t]*["'\u201C\u2018\u00AB\u2014\u2013\-][ \t]*$/.test(pre));
+            if (isStart) {
+                return pre + w.charAt(0) + w.slice(1).toLowerCase();
+            }
+            return pre + w.toLowerCase();
+        });
+    }
+    // Hạ viết hoa bất thường của các từ nối/giới từ tiếng Việt đứng giữa câu
+    s = s.replace(/([a-z\u00E0-\u1EF9][, \t]+)(V\u00E0|Cho|\u1EDE|C\u1EE7a|V\u1EDBi|Trong|T\u1EEB|\u0110\u1EBFn|V\u1EC1|L\u00E0|B\u1ECB|\u0110\u01B0\u1EE3c|\u0110\u00E3|\u0110ang|S\u1EBD|Nh\u01B0ng|M\u00E0|V\u00EC|N\u1EBFu|Th\u00EC|Hay|Ho\u1EB7c)(?=[ \t,;:.!?]|$)/g, function (m, pre, w) {
+        return pre + w.charAt(0).toLowerCase() + w.slice(1);
+    });
     return s;
 }
 

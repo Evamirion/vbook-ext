@@ -2,6 +2,18 @@ var BAIDU_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KH
 var BAIDU_MOBILE_UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
 var CACHE_KEY = "baidu_fanyi_auth_v2";
 
+function isBookAnchorsEnabled() {
+    var val = "";
+    if (typeof localConfig !== "undefined" && localConfig.getItem) {
+        var v = localConfig.getItem("USE_BOOK_ANCHORS", "Bật");
+        if (v !== null && v !== undefined) val = String(v);
+    } else if (typeof USE_BOOK_ANCHORS !== "undefined") {
+        val = String(USE_BOOK_ANCHORS);
+    }
+    var lower = val.toLowerCase();
+    return lower !== "tắt" && lower !== "off" && lower !== "false" && lower !== "0";
+}
+
 function firstMeaning(val) {
     var s = String(val).trim();
     var slash = s.indexOf("/");
@@ -13,6 +25,7 @@ function firstMeaning(val) {
 }
 
 function collectBookAnchors() {
+    if (!isBookAnchorsEnabled()) return [];
     var merged = {};
     if (typeof localBook === "undefined" || !localBook) return [];
     try {
@@ -96,17 +109,32 @@ function applyNamePlaceholders(text) {
     return { text: out, map: map };
 }
 
+function capitalizeFirst(s) {
+    if (!s) return s;
+    return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 function restoreNamePlaceholders(text, map) {
     if (!map) return text;
-    return String(text).replace(/ ?zxq(\d{3,}) ?/gi, function (match, num) {
+    var s = String(text);
+    // Hạ chữ hoa của từ đứng ngay sau neo ở đầu câu (kể cả khi máy dịch bỏ cách hoặc thêm dấu : , -)
+    s = s.replace(/(^|[.!?\n][ \t]*|["'\u201C\u2018\u00AB\u2014\u2013\-][ \t]*)([zZ][xX][qQ]\d{3,})([ \t]*[:,\-\u2014]?[ \t]*)([A-Z\u00C0-\u1EF8])([a-z\u00E0-\u1EF9]+)(?![ \t]+[A-Z\u00C0-\u1EF8])/g, function (m, prefix, tok, sep, firstCh, rest) {
+        var space = sep ? sep : " ";
+        return prefix + tok + space + firstCh.toLowerCase() + rest;
+    });
+    // Khôi phục neo, viết hoa chữ đầu nếu neo là VietPhrase viết thường đứng đầu câu
+    s = s.replace(/(^|[.!?\n][ \t]*|["'\u201C\u2018\u00AB\u2014\u2013\-][ \t]*)?( ?)([zZ][xX][qQ](\d{3,}))( ?)/g, function (match, sentStart, leftSp, tok, num, rightSp) {
         var key = "ZXQ" + num;
         if (Object.prototype.hasOwnProperty.call(map, key)) {
-            var leftSpace = match.charAt(0) === " " ? " " : "";
-            var rightSpace = match.charAt(match.length - 1) === " " ? " " : "";
-            return leftSpace + map[key] + rightSpace;
+            var val = map[key];
+            if (sentStart) {
+                val = capitalizeFirst(val);
+            }
+            return (sentStart || "") + (leftSp || "") + val + (rightSp || "");
         }
         return match;
-    }).replace(/[ \t]{2,}/g, " ");
+    });
+    return s.replace(/[ \t]{2,}/g, " ");
 }
 
 function normalizeLang(lang, isSource) {
@@ -227,27 +255,58 @@ function clearCachedAuth() {
     }
 }
 
-function fetchBaiduAuthOnce() {
-    var res = fetch("https://fanyi.baidu.com/", {
-        method: "GET",
-        headers: {
-            "User-Agent": BAIDU_UA,
-            "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8"
-        }
-    });
-    if (!res || !res.ok) return null;
-    var html = res.text();
+function extractBaiduTokenFromHtml(html) {
     if (!html) return null;
-
-    var tokenMatch = html.match(/token\s*:\s*['"]([0-9a-fA-F]+)['"]/);
-    var gtkMatch = html.match(/gtk\s*=\s*['"]([0-9.]+)['"]/);
+    var tokenMatch = html.match(/["']?token["']?\s*[:=]\s*["']([0-9a-fA-F]{16,64})["']/);
+    var gtkMatch = html.match(/["']?gtk["']?\s*[:=]\s*["']([0-9.]+)["']/);
     if (!tokenMatch) return null;
-
     return {
         token: tokenMatch[1],
         gtk: gtkMatch ? gtkMatch[1] : "320305.131321201",
         expiresAt: Date.now() + 1800000
     };
+}
+
+function fetchBaiduAuthOnce() {
+    var urls = [
+        "https://fanyi.baidu.com/?aldtype=16047",
+        "https://fanyi.baidu.com/"
+    ];
+    for (var i = 0; i < urls.length; i++) {
+        var res = fetch(urls[i], {
+            method: "GET",
+            headers: {
+                "User-Agent": BAIDU_UA,
+                "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8"
+            }
+        });
+        if (res && res.ok) {
+            var parsed = extractBaiduTokenFromHtml(res.text());
+            if (parsed) return parsed;
+        }
+    }
+    return null;
+}
+
+function fetchBaiduAuthViaBrowser() {
+    if (typeof Engine === "undefined" || !Engine.newBrowser) return null;
+    try {
+        var browser = Engine.newBrowser();
+        browser.launch("https://fanyi.baidu.com/", 12000);
+        var jsRes = browser.callJs("JSON.stringify({token:(window.common&&window.common.token)||'',gtk:window.gtk||''})", 3000);
+        if (jsRes) {
+            var txt = jsRes.text ? jsRes.text() : String(jsRes);
+            var info = JSON.parse(txt);
+            if (info && info.token) {
+                return {
+                    token: info.token,
+                    gtk: info.gtk || "320305.131321201",
+                    expiresAt: Date.now() + 1800000
+                };
+            }
+        }
+    } catch (e) {}
+    return null;
 }
 
 function getAuth(forceRefresh) {
@@ -259,6 +318,9 @@ function getAuth(forceRefresh) {
     var auth = fetchBaiduAuthOnce();
     if (!auth) {
         auth = fetchBaiduAuthOnce();
+    }
+    if (!auth) {
+        auth = fetchBaiduAuthViaBrowser();
     }
     if (auth && typeof cacheStorage !== "undefined") {
         try {
