@@ -1,0 +1,22 @@
+{
+  "metadata": {
+    "name": "Reverso Translate",
+    "author": "Vearn",
+    "version": 1,
+    "source": "https://www.reverso.net/text-translation",
+    "description": "Dịch văn bản miễn phí bằng Reverso Translate (không cần API key).",
+    "language": "javascript",
+    "type": "translate"
+  },
+  "script": {
+    "language": "language.js",
+    "translate": "translate.js"
+  },
+  "config": {
+    "support_auto_detect": true,
+    "max_line": 200,
+    "max_length": 2000,
+    "required_api_key": false,
+    "support_url": "https://www.reverso.net/text-translation"
+  }
+}

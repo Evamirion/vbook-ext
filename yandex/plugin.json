@@ -1,0 +1,22 @@
+{
+  "metadata": {
+    "name": "Yandex Translate",
+    "author": "Vearn",
+    "version": 4,
+    "source": "https://translate.yandex.com/",
+    "description": "Dịch truyện miễn phí bằng Yandex Translate (không cần API key), tách câu tránh sót tiếng Anh và tự động áp dụng dữ liệu Name của truyện.",
+    "language": "javascript",
+    "type": "translate"
+  },
+  "script": {
+    "language": "language.js",
+    "translate": "translate.js"
+  },
+  "config": {
+    "support_auto_detect": true,
+    "max_line": 500,
+    "max_length": 4500,
+    "required_api_key": false,
+    "support_url": "https://translate.yandex.com/"
+  }
+}

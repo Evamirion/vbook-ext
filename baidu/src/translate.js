@@ -1,0 +1,393 @@
+var BAIDU_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+var CACHE_KEY = "baidu_fanyi_auth_v1";
+
+function collectBookNames() {
+    var merged = {};
+    if (typeof localBook === "undefined" || !localBook) return [];
+    try {
+        if (localBook.getQtNames) {
+            var qtNames = localBook.getQtNames();
+            if (qtNames) {
+                for (var k1 in qtNames) {
+                    if (Object.prototype.hasOwnProperty.call(qtNames, k1) && qtNames[k1]) {
+                        merged[k1] = String(qtNames[k1]);
+                    }
+                }
+            }
+        }
+    } catch (e) {}
+    try {
+        if (localBook.getNames) {
+            var bookNames = localBook.getNames();
+            if (bookNames) {
+                for (var k2 in bookNames) {
+                    if (Object.prototype.hasOwnProperty.call(bookNames, k2) && bookNames[k2]) {
+                        merged[k2] = String(bookNames[k2]);
+                    }
+                }
+            }
+        }
+    } catch (e) {}
+
+    var entries = [];
+    for (var key in merged) {
+        if (Object.prototype.hasOwnProperty.call(merged, key)) {
+            if (key.length >= 2 && /[\u4e00-\u9fff]/.test(key)) {
+                entries.push({ key: key, val: merged[key] });
+            }
+        }
+    }
+    entries.sort(function (a, b) {
+        return b.key.length - a.key.length;
+    });
+    return entries;
+}
+
+function pad3(num) {
+    var s = String(num);
+    while (s.length < 3) s = "0" + s;
+    return s;
+}
+
+function applyNamePlaceholders(text) {
+    var entries = collectBookNames();
+    if (entries.length === 0) {
+        return { text: text, map: null };
+    }
+    var out = text;
+    var map = {};
+    var idx = 0;
+    for (var i = 0; i < entries.length; i++) {
+        var entry = entries[i];
+        if (out.indexOf(entry.key) !== -1) {
+            var token = "ZXQ" + pad3(idx);
+            idx++;
+            map[token] = entry.val;
+            out = out.split(entry.key).join(" " + token + " ");
+        }
+    }
+    if (idx === 0) {
+        return { text: text, map: null };
+    }
+    out = out.replace(/[ \t]{2,}/g, " ");
+    return { text: out, map: map };
+}
+
+function restoreNamePlaceholders(text, map) {
+    if (!map) return text;
+    return String(text).replace(/ ?zxq(\d{3,}) ?/gi, function (match, num) {
+        var key = "ZXQ" + num;
+        if (Object.prototype.hasOwnProperty.call(map, key)) {
+            var leftSpace = match.charAt(0) === " " ? " " : "";
+            var rightSpace = match.charAt(match.length - 1) === " " ? " " : "";
+            return leftSpace + map[key] + rightSpace;
+        }
+        return match;
+    }).replace(/[ \t]{2,}/g, " ");
+}
+
+function normalizeLang(lang, isSource) {
+    if (!lang || lang === "auto" || lang === "auto-detect") {
+        return isSource ? "" : "vie";
+    }
+    var lower = String(lang).toLowerCase();
+    if (lower === "vi") return "vie";
+    if (lower === "ja") return "jp";
+    if (lower === "ko") return "kor";
+    if (lower === "fr") return "fra";
+    if (lower === "es") return "spa";
+    if (lower === "ar") return "ara";
+    if (lower === "zh-cn" || lower === "zh-hans") return "zh";
+    if (lower === "zh-tw" || lower === "zh-hk" || lower === "zh-hant") return "cht";
+    return lang;
+}
+
+function baiduN(r, o) {
+    for (var t = 0; t < o.length - 2; t += 3) {
+        var a = o.charAt(t + 2);
+        a = a >= "a" ? a.charCodeAt(0) - 87 : Number(a);
+        a = "+" === o.charAt(t + 1) ? r >>> a : r << a;
+        r = "+" === o.charAt(t) ? (r + a) & 4294967295 : r ^ a;
+    }
+    return r;
+}
+
+function baiduSign(r, gtk) {
+    var o = r.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g);
+    if (null === o) {
+        var t = r.length;
+        if (t > 30) {
+            r = "" + r.substr(0, 10) + r.substr(Math.floor(t / 2) - 5, 10) + r.substr(-10, 10);
+        }
+    } else {
+        var e = r.split(/[\uD800-\uDBFF][\uDC00-\uDFFF]/);
+        var C = 0;
+        var h = e.length;
+        var f = [];
+        for (; C < h; C++) {
+            if ("" !== e[C]) {
+                var chars = e[C].split("");
+                for (var idx = 0; idx < chars.length; idx++) {
+                    f.push(chars[idx]);
+                }
+            }
+            if (C !== h - 1) {
+                f.push(o[C]);
+            }
+        }
+        var g = f.length;
+        if (g > 30) {
+            r = f.slice(0, 10).join("") + f.slice(Math.floor(g / 2) - 5, Math.floor(g / 2) + 5).join("") + f.slice(-10).join("");
+        }
+    }
+
+    var u = gtk || "320305.131321201";
+    var d = u.split(".");
+    var m = Number(d[0]) || 0;
+    var s = Number(d[1]) || 0;
+    var S = [];
+    var c = 0;
+    for (var v = 0; v < r.length; v++) {
+        var A = r.charCodeAt(v);
+        if (128 > A) {
+            S[c++] = A;
+        } else {
+            if (2048 > A) {
+                S[c++] = A >> 6 | 192;
+            } else {
+                if (55296 === (64512 & A) && v + 1 < r.length && 56320 === (64512 & r.charCodeAt(v + 1))) {
+                    A = 65536 + ((1023 & A) << 10) + (1023 & r.charCodeAt(++v));
+                    S[c++] = A >> 18 | 240;
+                    S[c++] = A >> 12 & 63 | 128;
+                } else {
+                    S[c++] = A >> 12 | 224;
+                    S[c++] = A >> 6 & 63 | 128;
+                }
+            }
+            S[c++] = 63 & A | 128;
+        }
+    }
+
+    var p = m;
+    var F = "" + String.fromCharCode(43) + String.fromCharCode(45) + String.fromCharCode(97) + ("" + String.fromCharCode(94) + String.fromCharCode(43) + String.fromCharCode(54));
+    var D = "" + String.fromCharCode(43) + String.fromCharCode(45) + String.fromCharCode(51) + ("" + String.fromCharCode(94) + String.fromCharCode(43) + String.fromCharCode(98)) + ("" + String.fromCharCode(43) + String.fromCharCode(45) + String.fromCharCode(102));
+
+    for (var b = 0; b < S.length; b++) {
+        p += S[b];
+        p = baiduN(p, F);
+    }
+    p = baiduN(p, D);
+    p ^= s;
+    if (0 > p) {
+        p = (2147483647 & p) + 2147483648;
+    }
+    p %= 1e6;
+    return p.toString() + "." + (p ^ m);
+}
+
+function getCachedAuth() {
+    if (typeof cacheStorage === "undefined") return null;
+    var raw = cacheStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    try {
+        var auth = JSON.parse(raw);
+        if (auth && auth.token && auth.gtk && auth.expiresAt && Date.now() < auth.expiresAt) {
+            return auth;
+        }
+    } catch (e) {}
+    return null;
+}
+
+function clearCachedAuth() {
+    if (typeof cacheStorage !== "undefined") {
+        cacheStorage.removeItem(CACHE_KEY);
+    }
+}
+
+function fetchBaiduAuthOnce() {
+    var res = fetch("https://fanyi.baidu.com/", {
+        method: "GET",
+        headers: {
+            "User-Agent": BAIDU_UA,
+            "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8"
+        }
+    });
+    if (!res || !res.ok) return null;
+    var html = res.text();
+    if (!html) return null;
+
+    var tokenMatch = html.match(/token\s*:\s*['"]([0-9a-fA-F]+)['"]/);
+    var gtkMatch = html.match(/gtk\s*=\s*['"]([0-9.]+)['"]/);
+    if (!tokenMatch) return null;
+
+    return {
+        token: tokenMatch[1],
+        gtk: gtkMatch ? gtkMatch[1] : "320305.131321201",
+        expiresAt: Date.now() + 1800000
+    };
+}
+
+function getAuth(forceRefresh) {
+    if (!forceRefresh) {
+        var cached = getCachedAuth();
+        if (cached) return cached;
+    }
+    clearCachedAuth();
+    var auth = fetchBaiduAuthOnce();
+    if (!auth) {
+        auth = fetchBaiduAuthOnce();
+    }
+    if (auth && typeof cacheStorage !== "undefined") {
+        try {
+            cacheStorage.setItem(CACHE_KEY, JSON.stringify(auth));
+        } catch (e) {}
+    }
+    return auth;
+}
+
+function detectLang(sample) {
+    var res = fetch("https://fanyi.baidu.com/langdetect", {
+        method: "POST",
+        headers: {
+            "User-Agent": BAIDU_UA,
+            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+            "Origin": "https://fanyi.baidu.com",
+            "Referer": "https://fanyi.baidu.com/"
+        },
+        body: {
+            query: sample.substring(0, 200)
+        }
+    });
+    if (!res || !res.ok) return "zh";
+    try {
+        var data = res.json();
+        if (data && data.lan) {
+            return data.lan;
+        }
+    } catch (e) {}
+    return "zh";
+}
+
+function translateChunk(chunk, fromLang, toLang, retried) {
+    var auth = getAuth(retried);
+    if (!auth) {
+        return { error: "Không lấy được token từ Baidu Translate." };
+    }
+
+    var srcLang = fromLang || detectLang(chunk);
+    var sign = baiduSign(chunk, auth.gtk);
+
+    var res = fetch("https://fanyi.baidu.com/v2transapi?from=" + encodeURIComponent(srcLang) + "&to=" + encodeURIComponent(toLang), {
+        method: "POST",
+        headers: {
+            "User-Agent": BAIDU_UA,
+            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+            "Origin": "https://fanyi.baidu.com",
+            "Referer": "https://fanyi.baidu.com/",
+            "X-Requested-With": "XMLHttpRequest"
+        },
+        body: {
+            from: srcLang,
+            to: toLang,
+            query: chunk,
+            transtype: "realtime",
+            simple_means_flag: "3",
+            sign: sign,
+            token: auth.token,
+            domain: "common"
+        }
+    });
+
+    if (!res || !res.ok) {
+        if (!retried) {
+            clearCachedAuth();
+            return translateChunk(chunk, fromLang, toLang, true);
+        }
+        return { error: "Baidu Translate trả về lỗi HTTP " + (res ? res.status : "network") };
+    }
+
+    var data = null;
+    try {
+        data = res.json();
+    } catch (e) {
+        data = null;
+    }
+
+    if (data && data.trans_result && data.trans_result.data && data.trans_result.data.length > 0) {
+        var items = data.trans_result.data;
+        var out = [];
+        for (var i = 0; i < items.length; i++) {
+            out.push(items[i].dst || "");
+        }
+        return { text: out.join("\n") };
+    }
+
+    if (!retried && data && (data.errno === 997 || data.errno === 998 || data.errno === 999)) {
+        clearCachedAuth();
+        return translateChunk(chunk, fromLang, toLang, true);
+    }
+
+    var errMsg = "Không đọc được kết quả dịch từ Baidu.";
+    if (data && data.errno) {
+        errMsg += " (errno: " + data.errno + ")";
+    }
+    return { error: errMsg };
+}
+
+function splitText(text, maxLen) {
+    if (text.length <= maxLen) {
+        return [text];
+    }
+    var lines = text.split("\n");
+    var chunks = [];
+    var current = "";
+    for (var i = 0; i < lines.length; i++) {
+        var line = lines[i];
+        if (line.length > maxLen) {
+            if (current.length > 0) {
+                chunks.push(current);
+                current = "";
+            }
+            for (var j = 0; j < line.length; j += maxLen) {
+                chunks.push(line.substring(j, j + maxLen));
+            }
+        } else if (current.length === 0) {
+            current = line;
+        } else if (current.length + 1 + line.length <= maxLen) {
+            current = current + "\n" + line;
+        } else {
+            chunks.push(current);
+            current = line;
+        }
+    }
+    if (current.length > 0) {
+        chunks.push(current);
+    }
+    return chunks;
+}
+
+function execute(text, from, to, source, model, style) {
+    if (!text) {
+        return Response.success("");
+    }
+    var fromLang = normalizeLang(from, true);
+    var toLang = normalizeLang(to, false);
+    var prep = applyNamePlaceholders(String(text));
+    var chunks = splitText(prep.text, 4500);
+    var out = [];
+
+    for (var i = 0; i < chunks.length; i++) {
+        var chunk = chunks[i];
+        if (!chunk) {
+            out.push("");
+            continue;
+        }
+        var res = translateChunk(chunk, fromLang, toLang, false);
+        if (res.error) {
+            return Response.error(res.error);
+        }
+        out.push(res.text);
+    }
+
+    return Response.success(restoreNamePlaceholders(out.join("\n"), prep.map));
+}

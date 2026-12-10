@@ -1,0 +1,294 @@
+var BING_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0";
+var CACHE_KEY = "bing_translator_auth_v1";
+
+function collectBookNames() {
+    var merged = {};
+    if (typeof localBook === "undefined" || !localBook) return [];
+    try {
+        if (localBook.getQtNames) {
+            var qtNames = localBook.getQtNames();
+            if (qtNames) {
+                for (var k1 in qtNames) {
+                    if (Object.prototype.hasOwnProperty.call(qtNames, k1) && qtNames[k1]) {
+                        merged[k1] = String(qtNames[k1]);
+                    }
+                }
+            }
+        }
+    } catch (e) {}
+    try {
+        if (localBook.getNames) {
+            var bookNames = localBook.getNames();
+            if (bookNames) {
+                for (var k2 in bookNames) {
+                    if (Object.prototype.hasOwnProperty.call(bookNames, k2) && bookNames[k2]) {
+                        merged[k2] = String(bookNames[k2]);
+                    }
+                }
+            }
+        }
+    } catch (e) {}
+
+    var entries = [];
+    for (var key in merged) {
+        if (Object.prototype.hasOwnProperty.call(merged, key)) {
+            if (key.length >= 2 && /[\u4e00-\u9fff]/.test(key)) {
+                entries.push({ key: key, val: merged[key] });
+            }
+        }
+    }
+    entries.sort(function (a, b) {
+        return b.key.length - a.key.length;
+    });
+    return entries;
+}
+
+function pad3(num) {
+    var s = String(num);
+    while (s.length < 3) s = "0" + s;
+    return s;
+}
+
+function applyNamePlaceholders(text) {
+    var entries = collectBookNames();
+    if (entries.length === 0) {
+        return { text: text, map: null };
+    }
+    var out = text;
+    var map = {};
+    var idx = 0;
+    for (var i = 0; i < entries.length; i++) {
+        var entry = entries[i];
+        if (out.indexOf(entry.key) !== -1) {
+            var token = "ZXQ" + pad3(idx);
+            idx++;
+            map[token] = entry.val;
+            out = out.split(entry.key).join(" " + token + " ");
+        }
+    }
+    if (idx === 0) {
+        return { text: text, map: null };
+    }
+    out = out.replace(/[ \t]{2,}/g, " ");
+    return { text: out, map: map };
+}
+
+function restoreNamePlaceholders(text, map) {
+    if (!map) return text;
+    return String(text).replace(/ ?zxq(\d{3,}) ?/gi, function (match, num) {
+        var key = "ZXQ" + num;
+        if (Object.prototype.hasOwnProperty.call(map, key)) {
+            var leftSpace = match.charAt(0) === " " ? " " : "";
+            var rightSpace = match.charAt(match.length - 1) === " " ? " " : "";
+            return leftSpace + map[key] + rightSpace;
+        }
+        return match;
+    }).replace(/[ \t]{2,}/g, " ");
+}
+
+function normalizeLang(lang, isSource) {
+    if (!lang || lang === "auto") {
+        return isSource ? "auto-detect" : "vi";
+    }
+    var lower = String(lang).toLowerCase();
+    if (lower === "zh" || lower === "zh-cn" || lower === "zh-hans") {
+        return "zh-Hans";
+    }
+    if (lower === "zh-tw" || lower === "zh-hk" || lower === "zh-hant") {
+        return "zh-Hant";
+    }
+    return lang;
+}
+
+function getCachedAuth() {
+    if (typeof cacheStorage === "undefined") return null;
+    var raw = cacheStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    try {
+        var auth = JSON.parse(raw);
+        if (auth && auth.token && auth.key && auth.ig && auth.expiresAt) {
+            if (Date.now() < auth.expiresAt - 300000) {
+                return auth;
+            }
+        }
+    } catch (e) {}
+    return null;
+}
+
+function clearCachedAuth() {
+    if (typeof cacheStorage !== "undefined") {
+        cacheStorage.removeItem(CACHE_KEY);
+    }
+}
+
+function fetchBingAuth() {
+    var res = fetch("https://www.bing.com/translator", {
+        method: "GET",
+        headers: {
+            "User-Agent": BING_UA,
+            "Accept-Language": "en-US,en;q=0.9"
+        }
+    });
+    if (!res || !res.ok) {
+        return null;
+    }
+    var html = res.text();
+    if (!html) {
+        return null;
+    }
+
+    var finalUrl = res.url || "https://www.bing.com/translator";
+    var baseIdx = finalUrl.indexOf("/translator");
+    var baseUrl = baseIdx > 0 ? finalUrl.substring(0, baseIdx) : "https://www.bing.com";
+
+    var igMatch = html.match(/IG\s*:\s*"([A-Fa-f0-9]+)"/);
+    var iidMatch = html.match(/data-iid\s*=\s*"([^"]+)"/);
+    var abuseMatch = html.match(/params_AbusePreventionHelper\s*=\s*\[\s*(\d+)\s*,\s*"([^"]+)"\s*,\s*(\d+)\s*\]/);
+
+    if (!igMatch || !abuseMatch) {
+        return null;
+    }
+
+    var ttlMs = parseInt(abuseMatch[3], 10);
+    if (isNaN(ttlMs) || ttlMs <= 0) {
+        ttlMs = 3600000;
+    }
+
+    var auth = {
+        baseUrl: baseUrl,
+        ig: igMatch[1],
+        iid: iidMatch ? iidMatch[1] : "translator.5023",
+        key: abuseMatch[1],
+        token: abuseMatch[2],
+        expiresAt: Date.now() + ttlMs
+    };
+
+    if (typeof cacheStorage !== "undefined") {
+        try {
+            cacheStorage.setItem(CACHE_KEY, JSON.stringify(auth));
+        } catch (e) {}
+    }
+    return auth;
+}
+
+function getAuth(forceRefresh) {
+    if (!forceRefresh) {
+        var cached = getCachedAuth();
+        if (cached) return cached;
+    }
+    clearCachedAuth();
+    return fetchBingAuth();
+}
+
+function translateChunk(chunk, fromLang, toLang, retried) {
+    var auth = getAuth(retried);
+    if (!auth) {
+        return { error: "Không lấy được token từ Bing Translator." };
+    }
+
+    var url = auth.baseUrl + "/ttranslatev3?isVertical=1&IG=" + encodeURIComponent(auth.ig) + "&IID=" + encodeURIComponent(auth.iid);
+    var res = fetch(url, {
+        method: "POST",
+        headers: {
+            "User-Agent": BING_UA,
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Referer": auth.baseUrl + "/translator",
+            "Origin": auth.baseUrl
+        },
+        body: {
+            fromLang: fromLang,
+            text: chunk,
+            to: toLang,
+            token: auth.token,
+            key: auth.key
+        }
+    });
+
+    if (!res || !res.ok) {
+        if (!retried) {
+            clearCachedAuth();
+            return translateChunk(chunk, fromLang, toLang, true);
+        }
+        return { error: "Bing Translator trả về lỗi HTTP " + (res ? res.status : "network") };
+    }
+
+    var data = null;
+    try {
+        data = res.json();
+    } catch (e) {
+        data = null;
+    }
+
+    if (data && data.length && data[0] && data[0].translations && data[0].translations.length) {
+        return { text: data[0].translations[0].text };
+    }
+
+    if (!retried) {
+        clearCachedAuth();
+        return translateChunk(chunk, fromLang, toLang, true);
+    }
+
+    var errMsg = "Không đọc được kết quả dịch từ Bing.";
+    if (data && data.statusCode) {
+        errMsg += " (statusCode: " + data.statusCode + ")";
+    }
+    return { error: errMsg };
+}
+
+function splitText(text, maxLen) {
+    if (text.length <= maxLen) {
+        return [text];
+    }
+    var lines = text.split("\n");
+    var chunks = [];
+    var current = "";
+    for (var i = 0; i < lines.length; i++) {
+        var line = lines[i];
+        if (line.length > maxLen) {
+            if (current.length > 0) {
+                chunks.push(current);
+                current = "";
+            }
+            for (var j = 0; j < line.length; j += maxLen) {
+                chunks.push(line.substring(j, j + maxLen));
+            }
+        } else if (current.length === 0) {
+            current = line;
+        } else if (current.length + 1 + line.length <= maxLen) {
+            current = current + "\n" + line;
+        } else {
+            chunks.push(current);
+            current = line;
+        }
+    }
+    if (current.length > 0) {
+        chunks.push(current);
+    }
+    return chunks;
+}
+
+function execute(text, from, to, source, model, style) {
+    if (!text) {
+        return Response.success("");
+    }
+    var fromLang = normalizeLang(from, true);
+    var toLang = normalizeLang(to, false);
+    var prep = applyNamePlaceholders(String(text));
+    var chunks = splitText(prep.text, 950);
+    var out = [];
+
+    for (var i = 0; i < chunks.length; i++) {
+        var chunk = chunks[i];
+        if (!chunk) {
+            out.push("");
+            continue;
+        }
+        var res = translateChunk(chunk, fromLang, toLang, false);
+        if (res.error) {
+            return Response.error(res.error);
+        }
+        out.push(res.text);
+    }
+
+    return Response.success(restoreNamePlaceholders(out.join("\n"), prep.map));
+}
