@@ -1,22 +1,23 @@
+load('config.js');
+
 function execute(url) {
     let response = fetch(url);
-    if (response.ok) {
-        let doc = response.html('utf-8');
-        let coverImg = doc.select("div#fmimg img").attr("src");
-        let author =  doc.select("div#info p").get(0).text();
-        let detail =  doc.select("div#info p").get(1).text();
-        //detail = Html.clean(detail, ["p"]);
-        let description = doc.select("div#intro").html();
-        //let ongoing = doc.select(".mb-3.d-flex.flex-wrap.gap-2.align-items-center span").text()
-        return Response.success({
-            name: doc.select("div#info h1").text(),
-            cover: coverImg,
-            author: author,
-            description: description,
-            detail: detail,
-            //ongoing: ongoing,
-            host: "https://www.ilwxs.com/"
-        });
+    if (!response || !response.ok) return null;
+    let doc = response.html("utf-8");
+    let coverImg = doc.select("div#fmimg img").attr("src");
+    if (coverImg && coverImg.charAt(0) === "/") {
+        coverImg = base_url.replace(/\/+$/, "") + coverImg;
     }
-    return null;
+    let infoPs = doc.select("div#info p");
+    let author = infoPs.size() > 0 ? infoPs.get(0).text() : "";
+    let detail = infoPs.size() > 1 ? infoPs.get(1).text() : "";
+    let description = doc.select("div#intro").html();
+    return Response.success({
+        name: doc.select("div#info h1").text(),
+        cover: coverImg,
+        author: author,
+        description: description,
+        detail: detail,
+        host: base_url
+    });
 }
