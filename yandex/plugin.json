@@ -2,9 +2,9 @@
   "metadata": {
     "name": "Yandex Translate",
     "author": "Vearn",
-    "version": 4,
+    "version": 5,
     "source": "https://translate.yandex.com/",
-    "description": "Dịch truyện miễn phí bằng Yandex Translate (không cần API key), tách câu tránh sót tiếng Anh và tự động áp dụng dữ liệu Name của truyện.",
+    "description": "Dịch truyện miễn phí bằng Yandex Translate (không cần API key), tách câu tránh sót tiếng Anh và tự động neo Name, VietPhrase riêng của truyện.",
     "language": "javascript",
     "type": "translate"
   },

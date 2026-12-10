@@ -1,16 +1,38 @@
 var GOOGLE_API = "https://translate.googleapis.com/translate_a/single";
 var GOOGLE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
-function collectBookNames() {
+function firstMeaning(val) {
+    var s = String(val).trim();
+    var slash = s.indexOf("/");
+    if (slash !== -1) {
+        var head = s.substring(0, slash).trim();
+        if (head.length > 0) return head;
+    }
+    return s;
+}
+
+function collectBookAnchors() {
     var merged = {};
     if (typeof localBook === "undefined" || !localBook) return [];
+    try {
+        if (localBook.getQtVietPhrases) {
+            var vp = localBook.getQtVietPhrases();
+            if (vp) {
+                for (var k0 in vp) {
+                    if (Object.prototype.hasOwnProperty.call(vp, k0) && vp[k0]) {
+                        merged[k0] = firstMeaning(vp[k0]);
+                    }
+                }
+            }
+        }
+    } catch (e) {}
     try {
         if (localBook.getQtNames) {
             var qtNames = localBook.getQtNames();
             if (qtNames) {
                 for (var k1 in qtNames) {
                     if (Object.prototype.hasOwnProperty.call(qtNames, k1) && qtNames[k1]) {
-                        merged[k1] = String(qtNames[k1]);
+                        merged[k1] = firstMeaning(qtNames[k1]);
                     }
                 }
             }
@@ -22,7 +44,7 @@ function collectBookNames() {
             if (bookNames) {
                 for (var k2 in bookNames) {
                     if (Object.prototype.hasOwnProperty.call(bookNames, k2) && bookNames[k2]) {
-                        merged[k2] = String(bookNames[k2]);
+                        merged[k2] = firstMeaning(bookNames[k2]);
                     }
                 }
             }
@@ -32,7 +54,7 @@ function collectBookNames() {
     var entries = [];
     for (var key in merged) {
         if (Object.prototype.hasOwnProperty.call(merged, key)) {
-            if (key.length >= 2 && /[\u4e00-\u9fff]/.test(key)) {
+            if (key.length >= 2 && /[\u4e00-\u9fff]/.test(key) && merged[key]) {
                 entries.push({ key: key, val: merged[key] });
             }
         }
@@ -50,7 +72,7 @@ function pad3(num) {
 }
 
 function applyNamePlaceholders(text) {
-    var entries = collectBookNames();
+    var entries = collectBookAnchors();
     if (entries.length === 0) {
         return { text: text, map: null };
     }

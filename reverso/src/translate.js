@@ -1,6 +1,113 @@
 var REVERSO_API = "https://api.reverso.net/translate/v1/translation";
 var REVERSO_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
+function firstMeaning(val) {
+    var s = String(val).trim();
+    var slash = s.indexOf("/");
+    if (slash !== -1) {
+        var head = s.substring(0, slash).trim();
+        if (head.length > 0) return head;
+    }
+    return s;
+}
+
+function collectBookAnchors() {
+    var merged = {};
+    if (typeof localBook === "undefined" || !localBook) return [];
+    try {
+        if (localBook.getQtVietPhrases) {
+            var vp = localBook.getQtVietPhrases();
+            if (vp) {
+                for (var k0 in vp) {
+                    if (Object.prototype.hasOwnProperty.call(vp, k0) && vp[k0]) {
+                        merged[k0] = firstMeaning(vp[k0]);
+                    }
+                }
+            }
+        }
+    } catch (e) {}
+    try {
+        if (localBook.getQtNames) {
+            var qtNames = localBook.getQtNames();
+            if (qtNames) {
+                for (var k1 in qtNames) {
+                    if (Object.prototype.hasOwnProperty.call(qtNames, k1) && qtNames[k1]) {
+                        merged[k1] = firstMeaning(qtNames[k1]);
+                    }
+                }
+            }
+        }
+    } catch (e) {}
+    try {
+        if (localBook.getNames) {
+            var bookNames = localBook.getNames();
+            if (bookNames) {
+                for (var k2 in bookNames) {
+                    if (Object.prototype.hasOwnProperty.call(bookNames, k2) && bookNames[k2]) {
+                        merged[k2] = firstMeaning(bookNames[k2]);
+                    }
+                }
+            }
+        }
+    } catch (e) {}
+
+    var entries = [];
+    for (var key in merged) {
+        if (Object.prototype.hasOwnProperty.call(merged, key)) {
+            if (key.length >= 2 && /[\u4e00-\u9fff]/.test(key) && merged[key]) {
+                entries.push({ key: key, val: merged[key] });
+            }
+        }
+    }
+    entries.sort(function (a, b) {
+        return b.key.length - a.key.length;
+    });
+    return entries;
+}
+
+function pad3(num) {
+    var s = String(num);
+    while (s.length < 3) s = "0" + s;
+    return s;
+}
+
+function applyNamePlaceholders(text) {
+    var entries = collectBookAnchors();
+    if (entries.length === 0) {
+        return { text: text, map: null };
+    }
+    var out = text;
+    var map = {};
+    var idx = 0;
+    for (var i = 0; i < entries.length; i++) {
+        var entry = entries[i];
+        if (out.indexOf(entry.key) !== -1) {
+            var token = "ZXQ" + pad3(idx);
+            idx++;
+            map[token] = entry.val;
+            out = out.split(entry.key).join(" " + token + " ");
+        }
+    }
+    if (idx === 0) {
+        return { text: text, map: null };
+    }
+    out = out.replace(/[ \t]{2,}/g, " ");
+    return { text: out, map: map };
+}
+
+function restoreNamePlaceholders(text, map) {
+    if (!map) return text;
+    return String(text).replace(/ ?zxq(\d{3,}) ?/gi, function (match, num) {
+        var key = "ZXQ" + num;
+        if (Object.prototype.hasOwnProperty.call(map, key)) {
+            var leftSpace = match.charAt(0) === " " ? " " : "";
+            var rightSpace = match.charAt(match.length - 1) === " " ? " " : "";
+            return leftSpace + map[key] + rightSpace;
+        }
+        return match;
+    }).replace(/[ \t]{2,}/g, " ");
+}
+
 function normalizeLang(lang) {
     if (!lang || lang === "auto" || lang === "auto-detect") {
         return "";
@@ -150,7 +257,8 @@ function execute(text, from, to, source, model, style) {
     var fromLang = normalizeLang(from);
     var toLang = normalizeLang(to) || "vie";
     var autoDetect = !fromLang;
-    var chunks = splitText(String(text), 1800);
+    var prep = applyNamePlaceholders(String(text));
+    var chunks = splitText(prep.text, 1800);
     var out = [];
 
     for (var i = 0; i < chunks.length; i++) {
@@ -166,5 +274,5 @@ function execute(text, from, to, source, model, style) {
         out.push(res.text);
     }
 
-    return Response.success(out.join("\n"));
+    return Response.success(restoreNamePlaceholders(out.join("\n"), prep.map));
 }

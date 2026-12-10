@@ -2,9 +2,9 @@
   "metadata": {
     "name": "Baidu Translate",
     "author": "Vearn",
-    "version": 2,
+    "version": 4,
     "source": "https://fanyi.baidu.com",
-    "description": "Dịch truyện miễn phí bằng Baidu Translate (không cần API key), tự động áp dụng dữ liệu Name của truyện.",
+    "description": "Dịch truyện miễn phí bằng Baidu Translate (không cần API key), tự động neo Name và VietPhrase riêng của truyện.",
     "language": "javascript",
     "type": "translate"
   },
@@ -15,7 +15,7 @@
   "config": {
     "support_auto_detect": true,
     "max_line": 300,
-    "max_length": 5000,
+    "max_length": 4500,
     "required_api_key": false,
     "support_url": "https://fanyi.baidu.com"
   }

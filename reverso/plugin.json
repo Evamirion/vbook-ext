@@ -2,9 +2,9 @@
   "metadata": {
     "name": "Reverso Translate",
     "author": "Vearn",
-    "version": 1,
+    "version": 2,
     "source": "https://www.reverso.net/text-translation",
-    "description": "Dịch văn bản miễn phí bằng Reverso Translate (không cần API key).",
+    "description": "Dịch văn bản miễn phí bằng Reverso Translate (không cần API key), tự động neo Name và VietPhrase riêng của truyện.",
     "language": "javascript",
     "type": "translate"
   },
