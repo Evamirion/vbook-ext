@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Google Translate (Name)",
     "author": "Vearn",
-    "version": 4,
+    "version": 5,
     "source": "https://translate.google.com/",
     "description": "Dịch truyện miễn phí bằng Google Translate (không cần API key), tự động neo Name và VietPhrase riêng của truyện.",
     "language": "javascript",
@@ -18,9 +18,19 @@
     "max_length": 4500,
     "required_api_key": false,
     "support_url": "https://translate.google.com/",
-    "USE_BOOK_ANCHORS": {
-      "title": "Dùng Name & VietPhrase riêng khi dịch",
-      "subtitle": "Giữ chuẩn tên riêng và từ vựng riêng của truyện khi dịch.",
+    "USE_BOOK_NAMES": {
+      "title": "Dùng Name riêng khi dịch",
+      "subtitle": "Giữ chuẩn tên riêng của truyện khi dịch.",
+      "mode": "select",
+      "default": "Bật",
+      "values": [
+        "Bật",
+        "Tắt"
+      ]
+    },
+    "USE_BOOK_VIETPHRASE": {
+      "title": "Dùng VietPhrase riêng khi dịch",
+      "subtitle": "Áp dụng từ vựng VietPhrase riêng của truyện làm neo khi dịch.",
       "mode": "select",
       "default": "Bật",
       "values": [

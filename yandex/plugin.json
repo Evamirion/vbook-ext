@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Yandex Translate",
     "author": "Vearn",
-    "version": 8,
+    "version": 9,
     "source": "https://translate.yandex.com/",
     "description": "Dịch truyện miễn phí bằng Yandex Translate (không cần API key), tách câu tránh sót tiếng Anh và tự động neo Name, VietPhrase riêng của truyện.",
     "language": "javascript",
@@ -18,9 +18,19 @@
     "max_length": 4500,
     "required_api_key": false,
     "support_url": "https://translate.yandex.com/",
-    "USE_BOOK_ANCHORS": {
-      "title": "Dùng Name & VietPhrase riêng khi dịch",
-      "subtitle": "Giữ chuẩn tên riêng và từ vựng riêng của truyện khi dịch.",
+    "USE_BOOK_NAMES": {
+      "title": "Dùng Name riêng khi dịch",
+      "subtitle": "Giữ chuẩn tên riêng của truyện khi dịch.",
+      "mode": "select",
+      "default": "Bật",
+      "values": [
+        "Bật",
+        "Tắt"
+      ]
+    },
+    "USE_BOOK_VIETPHRASE": {
+      "title": "Dùng VietPhrase riêng khi dịch",
+      "subtitle": "Áp dụng từ vựng VietPhrase riêng của truyện làm neo khi dịch.",
       "mode": "select",
       "default": "Bật",
       "values": [

@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Bing Translate",
     "author": "Vearn",
-    "version": 6,
+    "version": 7,
     "source": "https://www.bing.com/translator",
     "description": "Dịch truyện miễn phí bằng Bing Translator (không cần API key), tự động neo Name và VietPhrase riêng của truyện.",
     "language": "javascript",
@@ -18,9 +18,19 @@
     "max_length": 1000,
     "required_api_key": false,
     "support_url": "https://www.bing.com/translator",
-    "USE_BOOK_ANCHORS": {
-      "title": "Dùng Name & VietPhrase riêng khi dịch",
-      "subtitle": "Giữ chuẩn tên riêng và từ vựng riêng của truyện khi dịch.",
+    "USE_BOOK_NAMES": {
+      "title": "Dùng Name riêng khi dịch",
+      "subtitle": "Giữ chuẩn tên riêng của truyện khi dịch.",
+      "mode": "select",
+      "default": "Bật",
+      "values": [
+        "Bật",
+        "Tắt"
+      ]
+    },
+    "USE_BOOK_VIETPHRASE": {
+      "title": "Dùng VietPhrase riêng khi dịch",
+      "subtitle": "Áp dụng từ vựng VietPhrase riêng của truyện làm neo khi dịch.",
       "mode": "select",
       "default": "Bật",
       "values": [

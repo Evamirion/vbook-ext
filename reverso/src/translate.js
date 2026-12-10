@@ -1,16 +1,24 @@
 var REVERSO_API = "https://api.reverso.net/translate/v1/translation";
 var REVERSO_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
-function isBookAnchorsEnabled() {
+function isSettingEnabled(key, legacyVal) {
     var val = "";
     if (typeof localConfig !== "undefined" && localConfig.getItem) {
-        var v = localConfig.getItem("USE_BOOK_ANCHORS", "Bật");
+        var v = localConfig.getItem(key, "Bật");
         if (v !== null && v !== undefined) val = String(v);
-    } else if (typeof USE_BOOK_ANCHORS !== "undefined") {
-        val = String(USE_BOOK_ANCHORS);
+    } else if (legacyVal !== undefined) {
+        val = String(legacyVal);
     }
     var lower = val.toLowerCase();
     return lower !== "tắt" && lower !== "off" && lower !== "false" && lower !== "0";
+}
+
+function isBookNamesEnabled() {
+    return isSettingEnabled("USE_BOOK_NAMES", typeof USE_BOOK_NAMES !== "undefined" ? USE_BOOK_NAMES : undefined);
+}
+
+function isBookVietPhraseEnabled() {
+    return isSettingEnabled("USE_BOOK_VIETPHRASE", typeof USE_BOOK_VIETPHRASE !== "undefined" ? USE_BOOK_VIETPHRASE : undefined);
 }
 
 function firstMeaning(val) {
@@ -24,45 +32,51 @@ function firstMeaning(val) {
 }
 
 function collectBookAnchors() {
-    if (!isBookAnchorsEnabled()) return [];
+    var useNames = isBookNamesEnabled();
+    var useVp = isBookVietPhraseEnabled();
+    if (!useNames && !useVp) return [];
     var merged = {};
     if (typeof localBook === "undefined" || !localBook) return [];
-    try {
-        if (localBook.getQtVietPhrases) {
-            var vp = localBook.getQtVietPhrases();
-            if (vp) {
-                for (var k0 in vp) {
-                    if (Object.prototype.hasOwnProperty.call(vp, k0) && vp[k0]) {
-                        merged[k0] = firstMeaning(vp[k0]);
+    if (useVp) {
+        try {
+            if (localBook.getQtVietPhrases) {
+                var vp = localBook.getQtVietPhrases();
+                if (vp) {
+                    for (var k0 in vp) {
+                        if (Object.prototype.hasOwnProperty.call(vp, k0) && vp[k0]) {
+                            merged[k0] = firstMeaning(vp[k0]);
+                        }
                     }
                 }
             }
-        }
-    } catch (e) {}
-    try {
-        if (localBook.getQtNames) {
-            var qtNames = localBook.getQtNames();
-            if (qtNames) {
-                for (var k1 in qtNames) {
-                    if (Object.prototype.hasOwnProperty.call(qtNames, k1) && qtNames[k1]) {
-                        merged[k1] = firstMeaning(qtNames[k1]);
+        } catch (e) {}
+    }
+    if (useNames) {
+        try {
+            if (localBook.getQtNames) {
+                var qtNames = localBook.getQtNames();
+                if (qtNames) {
+                    for (var k1 in qtNames) {
+                        if (Object.prototype.hasOwnProperty.call(qtNames, k1) && qtNames[k1]) {
+                            merged[k1] = firstMeaning(qtNames[k1]);
+                        }
                     }
                 }
             }
-        }
-    } catch (e) {}
-    try {
-        if (localBook.getNames) {
-            var bookNames = localBook.getNames();
-            if (bookNames) {
-                for (var k2 in bookNames) {
-                    if (Object.prototype.hasOwnProperty.call(bookNames, k2) && bookNames[k2]) {
-                        merged[k2] = firstMeaning(bookNames[k2]);
+        } catch (e) {}
+        try {
+            if (localBook.getNames) {
+                var bookNames = localBook.getNames();
+                if (bookNames) {
+                    for (var k2 in bookNames) {
+                        if (Object.prototype.hasOwnProperty.call(bookNames, k2) && bookNames[k2]) {
+                            merged[k2] = firstMeaning(bookNames[k2]);
+                        }
                     }
                 }
             }
-        }
-    } catch (e) {}
+        } catch (e) {}
+    }
 
     var entries = [];
     for (var key in merged) {
@@ -199,7 +213,7 @@ function translateChunk(chunk, fromLang, toLang, autoDetect) {
         to: toLang,
         input: chunk,
         options: {
-            sentenceSplitter: true,
+            sentenceSplitter: false,
             origin: "translation.web",
             contextResults: false,
             languageDetection: autoDetect
@@ -240,7 +254,14 @@ function translateChunk(chunk, fromLang, toLang, autoDetect) {
     }
 
     if (data && data.translation && data.translation.length > 0) {
-        return { text: data.translation.join("\n") };
+        if (chunk.indexOf("\n") === -1) {
+            return { text: data.translation.join(" ") };
+        }
+        var expectedLines = chunk.split("\n").length;
+        if (data.translation.length === expectedLines) {
+            return { text: data.translation.join("\n") };
+        }
+        return { text: data.translation.join(" ") };
     }
 
     return { error: "Không đọc được kết quả dịch từ Reverso." };

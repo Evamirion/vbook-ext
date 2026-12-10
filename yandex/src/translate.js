@@ -2,16 +2,24 @@ var YANDEX_API = "https://translate.yandex.net/api/v1/tr.json";
 var YANDEX_UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
 var UCID_KEY = "yandex_ucid_v1";
 
-function isBookAnchorsEnabled() {
+function isSettingEnabled(key, legacyVal) {
     var val = "";
     if (typeof localConfig !== "undefined" && localConfig.getItem) {
-        var v = localConfig.getItem("USE_BOOK_ANCHORS", "Bật");
+        var v = localConfig.getItem(key, "Bật");
         if (v !== null && v !== undefined) val = String(v);
-    } else if (typeof USE_BOOK_ANCHORS !== "undefined") {
-        val = String(USE_BOOK_ANCHORS);
+    } else if (legacyVal !== undefined) {
+        val = String(legacyVal);
     }
     var lower = val.toLowerCase();
     return lower !== "tắt" && lower !== "off" && lower !== "false" && lower !== "0";
+}
+
+function isBookNamesEnabled() {
+    return isSettingEnabled("USE_BOOK_NAMES", typeof USE_BOOK_NAMES !== "undefined" ? USE_BOOK_NAMES : undefined);
+}
+
+function isBookVietPhraseEnabled() {
+    return isSettingEnabled("USE_BOOK_VIETPHRASE", typeof USE_BOOK_VIETPHRASE !== "undefined" ? USE_BOOK_VIETPHRASE : undefined);
 }
 
 function firstMeaning(val) {
@@ -25,45 +33,51 @@ function firstMeaning(val) {
 }
 
 function collectBookAnchors() {
-    if (!isBookAnchorsEnabled()) return [];
+    var useNames = isBookNamesEnabled();
+    var useVp = isBookVietPhraseEnabled();
+    if (!useNames && !useVp) return [];
     var merged = {};
     if (typeof localBook === "undefined" || !localBook) return [];
-    try {
-        if (localBook.getQtVietPhrases) {
-            var vp = localBook.getQtVietPhrases();
-            if (vp) {
-                for (var k0 in vp) {
-                    if (Object.prototype.hasOwnProperty.call(vp, k0) && vp[k0]) {
-                        merged[k0] = firstMeaning(vp[k0]);
+    if (useVp) {
+        try {
+            if (localBook.getQtVietPhrases) {
+                var vp = localBook.getQtVietPhrases();
+                if (vp) {
+                    for (var k0 in vp) {
+                        if (Object.prototype.hasOwnProperty.call(vp, k0) && vp[k0]) {
+                            merged[k0] = firstMeaning(vp[k0]);
+                        }
                     }
                 }
             }
-        }
-    } catch (e) {}
-    try {
-        if (localBook.getQtNames) {
-            var qtNames = localBook.getQtNames();
-            if (qtNames) {
-                for (var k1 in qtNames) {
-                    if (Object.prototype.hasOwnProperty.call(qtNames, k1) && qtNames[k1]) {
-                        merged[k1] = firstMeaning(qtNames[k1]);
+        } catch (e) {}
+    }
+    if (useNames) {
+        try {
+            if (localBook.getQtNames) {
+                var qtNames = localBook.getQtNames();
+                if (qtNames) {
+                    for (var k1 in qtNames) {
+                        if (Object.prototype.hasOwnProperty.call(qtNames, k1) && qtNames[k1]) {
+                            merged[k1] = firstMeaning(qtNames[k1]);
+                        }
                     }
                 }
             }
-        }
-    } catch (e) {}
-    try {
-        if (localBook.getNames) {
-            var bookNames = localBook.getNames();
-            if (bookNames) {
-                for (var k2 in bookNames) {
-                    if (Object.prototype.hasOwnProperty.call(bookNames, k2) && bookNames[k2]) {
-                        merged[k2] = firstMeaning(bookNames[k2]);
+        } catch (e) {}
+        try {
+            if (localBook.getNames) {
+                var bookNames = localBook.getNames();
+                if (bookNames) {
+                    for (var k2 in bookNames) {
+                        if (Object.prototype.hasOwnProperty.call(bookNames, k2) && bookNames[k2]) {
+                            merged[k2] = firstMeaning(bookNames[k2]);
+                        }
                     }
                 }
             }
-        }
-    } catch (e) {}
+        } catch (e) {}
+    }
 
     var entries = [];
     for (var key in merged) {
@@ -117,10 +131,10 @@ function capitalizeFirst(s) {
 function restoreNamePlaceholders(text, map) {
     if (!map) return text;
     var s = String(text);
-    // Hạ chữ hoa của từ đứng ngay sau neo ở đầu câu (kể cả khi máy dịch bỏ cách hoặc thêm dấu : , -)
-    s = s.replace(/(^|[.!?\n][ \t]*|["'\u201C\u2018\u00AB\u2014\u2013\-][ \t]*)([zZ][xX][qQ]\d{3,})([ \t]*[:,\-\u2014]?[ \t]*)([A-Z\u00C0-\u1EF8])([a-z\u00E0-\u1EF9]+)(?![ \t]+[A-Z\u00C0-\u1EF8])/g, function (m, prefix, tok, sep, firstCh, rest) {
+    // Hạ chữ hoa của từ đứng ngay sau neo (cả đầu câu lẫn giữa câu nếu không phải tên riêng nhiều từ)
+    s = s.replace(/(^|[.!?\n][ \t]*|["'\u201C\u2018\u00AB\u2014\u2013\-][ \t]*|[a-z\u00e0-\u1ef9][ \t]+)?([zZ][xX][qQ]\d{3,})([ \t]*[:,\-\u2014]?[ \t]*)([A-Z\u00C0-\u1EF8])([a-z\u00E0-\u1EF9]+)(?![ \t]+[A-Z\u00C0-\u1EF8])/g, function (m, prefix, tok, sep, firstCh, rest) {
         var space = sep ? sep : " ";
-        return prefix + tok + space + firstCh.toLowerCase() + rest;
+        return (prefix || "") + tok + space + firstCh.toLowerCase() + rest;
     });
     // Khôi phục neo, viết hoa chữ đầu nếu neo là VietPhrase viết thường đứng đầu câu
     s = s.replace(/(^|[.!?\n][ \t]*|["'\u201C\u2018\u00AB\u2014\u2013\-][ \t]*)?( ?)([zZ][xX][qQ](\d{3,}))( ?)/g, function (match, sentStart, leftSp, tok, num, rightSp) {
@@ -213,9 +227,16 @@ function postprocessText(text) {
             return pre + w.toLowerCase();
         });
     }
-    // Hạ viết hoa bất thường của các từ nối/giới từ tiếng Việt đứng giữa câu
-    s = s.replace(/([a-z\u00E0-\u1EF9][, \t]+)(V\u00E0|Cho|\u1EDE|C\u1EE7a|V\u1EDBi|Trong|T\u1EEB|\u0110\u1EBFn|V\u1EC1|L\u00E0|B\u1ECB|\u0110\u01B0\u1EE3c|\u0110\u00E3|\u0110ang|S\u1EBD|Nh\u01B0ng|M\u00E0|V\u00EC|N\u1EBFu|Th\u00EC|Hay|Ho\u1EB7c)(?=[ \t,;:.!?]|$)/g, function (m, pre, w) {
+    // Hạ viết hoa bất thường của các từ nối/giới từ/đại từ tiếng Việt đứng giữa câu (kể cả ngay sau neo Zxq000)
+    s = s.replace(/((?:[a-z\u00E0-\u1EF9]|[zZ][xX][qQ]\d{3,})[, \t]+)(V\u00E0|Cho|\u1EDE|C\u1EE7a|V\u1EDBi|Trong|T\u1EEB|\u0110\u1EBFn|V\u1EC1|L\u00E0|B\u1ECB|\u0110\u01B0\u1EE3c|\u0110\u00E3|\u0110ang|S\u1EBD|Nh\u01B0ng|M\u00E0|V\u00EC|N\u1EBFu|Th\u00EC|Hay|Ho\u1EB7c|M\u1ED9t|Hai|Ba|Kh\u00F4ng|C\u00F3|Ch\u01B0a|R\u1ED3i|M\u1EDBi|C\u0169ng|\u0110\u1EC1u|R\u1EA5t|Qu\u00E1|L\u1EAFm|Ch\u1EC9|C\u1EA3|M\u1ED7i|M\u1ECDi|C\u00E1c|Nh\u1EEFng|N\u00E0y|\u0110\u00F3|Kia|\u1EA4y|\u0110\u1EC3|B\u1EDFi|Do|Theo|Qua|L\u1EA1i|Ra|V\u00E0o|Sang|T\u1EDBi|T\u1EA1i|B\u1EB1ng|Nh\u01B0|H\u01A1n|Nh\u1EA5t|Khi|N\u00EAn|V\u1EABn|C\u00F2n|S\u1EAFp|V\u1EEBa|T\u1EEBng|Ph\u1EA3i|C\u1EA7n|Mu\u1ED1n|Bi\u1EBFt|Th\u1EA5y|Nghe|N\u00F3i|L\u00E0m|\u0110i|L\u00EAn|Xu\u1ED1ng|Tr\u00EAn|D\u01B0\u1EDBi|Tr\u01B0\u1EDBc|Sau|Ngo\u00E0i|Gi\u1EEFa|B\u00EAn|C\u1EA1nh|G\u1EA7n|Xa)(?=[ \t,;:.!?]|$)/g, function (m, pre, w) {
         return pre + w.charAt(0).toLowerCase() + w.slice(1);
+    });
+    // Hạ từ đơn có dấu tiếng Việt bị viết hoa đầu bất thường sau từ viết thường (không chạm tên riêng nhiều từ)
+    s = s.replace(/(^|[ \t,(])([a-z\u00E0-\u1EF9]+[ \t]+)([A-Z\u00C0-\u1EF8][a-z\u00E0-\u1EF9]+)(?=$|[ \t,;:.!?](?![ \t]*[A-Z\u00C0-\u1EF8]))/g, function (m, p0, prevWord, w) {
+        if (!/^[zZ][xX][qQ]\d+/.test(w) && /[\u00C0-\u1EF9]/.test(w) && w.charAt(0) === w.charAt(0).toUpperCase() && w.charAt(0) !== w.charAt(0).toLowerCase()) {
+            return p0 + prevWord + w.charAt(0).toLowerCase() + w.slice(1);
+        }
+        return m;
     });
     return s;
 }

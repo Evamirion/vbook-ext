@@ -2,16 +2,24 @@ var BAIDU_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KH
 var BAIDU_MOBILE_UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
 var CACHE_KEY = "baidu_fanyi_auth_v2";
 
-function isBookAnchorsEnabled() {
+function isSettingEnabled(key, legacyVal) {
     var val = "";
     if (typeof localConfig !== "undefined" && localConfig.getItem) {
-        var v = localConfig.getItem("USE_BOOK_ANCHORS", "Bật");
+        var v = localConfig.getItem(key, "Bật");
         if (v !== null && v !== undefined) val = String(v);
-    } else if (typeof USE_BOOK_ANCHORS !== "undefined") {
-        val = String(USE_BOOK_ANCHORS);
+    } else if (legacyVal !== undefined) {
+        val = String(legacyVal);
     }
     var lower = val.toLowerCase();
     return lower !== "tắt" && lower !== "off" && lower !== "false" && lower !== "0";
+}
+
+function isBookNamesEnabled() {
+    return isSettingEnabled("USE_BOOK_NAMES", typeof USE_BOOK_NAMES !== "undefined" ? USE_BOOK_NAMES : undefined);
+}
+
+function isBookVietPhraseEnabled() {
+    return isSettingEnabled("USE_BOOK_VIETPHRASE", typeof USE_BOOK_VIETPHRASE !== "undefined" ? USE_BOOK_VIETPHRASE : undefined);
 }
 
 function firstMeaning(val) {
@@ -25,45 +33,51 @@ function firstMeaning(val) {
 }
 
 function collectBookAnchors() {
-    if (!isBookAnchorsEnabled()) return [];
+    var useNames = isBookNamesEnabled();
+    var useVp = isBookVietPhraseEnabled();
+    if (!useNames && !useVp) return [];
     var merged = {};
     if (typeof localBook === "undefined" || !localBook) return [];
-    try {
-        if (localBook.getQtVietPhrases) {
-            var vp = localBook.getQtVietPhrases();
-            if (vp) {
-                for (var k0 in vp) {
-                    if (Object.prototype.hasOwnProperty.call(vp, k0) && vp[k0]) {
-                        merged[k0] = firstMeaning(vp[k0]);
+    if (useVp) {
+        try {
+            if (localBook.getQtVietPhrases) {
+                var vp = localBook.getQtVietPhrases();
+                if (vp) {
+                    for (var k0 in vp) {
+                        if (Object.prototype.hasOwnProperty.call(vp, k0) && vp[k0]) {
+                            merged[k0] = firstMeaning(vp[k0]);
+                        }
                     }
                 }
             }
-        }
-    } catch (e) {}
-    try {
-        if (localBook.getQtNames) {
-            var qtNames = localBook.getQtNames();
-            if (qtNames) {
-                for (var k1 in qtNames) {
-                    if (Object.prototype.hasOwnProperty.call(qtNames, k1) && qtNames[k1]) {
-                        merged[k1] = firstMeaning(qtNames[k1]);
+        } catch (e) {}
+    }
+    if (useNames) {
+        try {
+            if (localBook.getQtNames) {
+                var qtNames = localBook.getQtNames();
+                if (qtNames) {
+                    for (var k1 in qtNames) {
+                        if (Object.prototype.hasOwnProperty.call(qtNames, k1) && qtNames[k1]) {
+                            merged[k1] = firstMeaning(qtNames[k1]);
+                        }
                     }
                 }
             }
-        }
-    } catch (e) {}
-    try {
-        if (localBook.getNames) {
-            var bookNames = localBook.getNames();
-            if (bookNames) {
-                for (var k2 in bookNames) {
-                    if (Object.prototype.hasOwnProperty.call(bookNames, k2) && bookNames[k2]) {
-                        merged[k2] = firstMeaning(bookNames[k2]);
+        } catch (e) {}
+        try {
+            if (localBook.getNames) {
+                var bookNames = localBook.getNames();
+                if (bookNames) {
+                    for (var k2 in bookNames) {
+                        if (Object.prototype.hasOwnProperty.call(bookNames, k2) && bookNames[k2]) {
+                            merged[k2] = firstMeaning(bookNames[k2]);
+                        }
                     }
                 }
             }
-        }
-    } catch (e) {}
+        } catch (e) {}
+    }
 
     var entries = [];
     for (var key in merged) {
@@ -267,22 +281,53 @@ function extractBaiduTokenFromHtml(html) {
     };
 }
 
+function extractCookieHeader(res) {
+    if (!res || !res.headers) return "";
+    var raw = res.headers["set-cookie"] || res.headers["Set-Cookie"] || "";
+    if (!raw) return "";
+    var str = Array.isArray ? (Array.isArray(raw) ? raw.join("; ") : String(raw)) : String(raw);
+    var parts = str.split(/[,;]/);
+    var pairs = [];
+    for (var i = 0; i < parts.length; i++) {
+        var seg = parts[i].trim();
+        if (/^(BAIDUID|BAIDUID_BFESS|BIDUPSID|PSTM|H_PS_PSSID)=/i.test(seg)) {
+            pairs.push(seg);
+        }
+    }
+    return pairs.join("; ");
+}
+
 function fetchBaiduAuthOnce() {
-    var urls = [
-        "https://fanyi.baidu.com/?aldtype=16047",
-        "https://fanyi.baidu.com/"
+    var attempts = [
+        { url: "https://fanyi.baidu.com/", ua: BAIDU_MOBILE_UA },
+        { url: "https://fanyi.baidu.com/?aldtype=16047", ua: BAIDU_MOBILE_UA },
+        { url: "https://fanyi.baidu.com/?aldtype=16047", ua: BAIDU_UA }
     ];
-    for (var i = 0; i < urls.length; i++) {
-        var res = fetch(urls[i], {
-            method: "GET",
-            headers: {
-                "User-Agent": BAIDU_UA,
-                "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8"
+    for (var i = 0; i < attempts.length; i++) {
+        var cfg = attempts[i];
+        var hdrs = {
+            "User-Agent": cfg.ua,
+            "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8"
+        };
+        var res1 = fetch(cfg.url, { method: "GET", headers: hdrs });
+        var ck = extractCookieHeader(res1);
+        if (res1 && res1.ok) {
+            var p1 = extractBaiduTokenFromHtml(res1.text());
+            if (p1) {
+                p1.cookie = ck;
+                return p1;
             }
-        });
-        if (res && res.ok) {
-            var parsed = extractBaiduTokenFromHtml(res.text());
-            if (parsed) return parsed;
+        }
+        // Lần GET thứ 2 gửi kèm BAIDUID cookie để Baidu nhả token trong HTML
+        if (ck) hdrs["Cookie"] = ck;
+        var res2 = fetch(cfg.url, { method: "GET", headers: hdrs });
+        var ck2 = extractCookieHeader(res2) || ck;
+        if (res2 && res2.ok) {
+            var p2 = extractBaiduTokenFromHtml(res2.text());
+            if (p2) {
+                p2.cookie = ck2;
+                return p2;
+            }
         }
     }
     return null;
@@ -290,22 +335,36 @@ function fetchBaiduAuthOnce() {
 
 function fetchBaiduAuthViaBrowser() {
     if (typeof Engine === "undefined" || !Engine.newBrowser) return null;
+    var browser = null;
     try {
-        var browser = Engine.newBrowser();
-        browser.launch("https://fanyi.baidu.com/", 12000);
-        var jsRes = browser.callJs("JSON.stringify({token:(window.common&&window.common.token)||'',gtk:window.gtk||''})", 3000);
+        browser = Engine.newBrowser();
+        if (browser.setUserAgent) {
+            browser.setUserAgent(BAIDU_MOBILE_UA);
+        }
+        var doc = browser.launch("https://fanyi.baidu.com/", 15000);
+        if (doc && doc.html) {
+            var parsedDoc = extractBaiduTokenFromHtml(doc.html());
+            if (parsedDoc) return parsedDoc;
+        }
+        var jsRes = browser.callJs("'' + ((window.common && window.common.token) || '') + '|' + (window.gtk || '') + '|' + (document.cookie || '')", 5000);
         if (jsRes) {
             var txt = jsRes.text ? jsRes.text() : String(jsRes);
-            var info = JSON.parse(txt);
-            if (info && info.token) {
+            var segs = txt.split("|");
+            if (segs[0] && segs[0].length >= 16) {
                 return {
-                    token: info.token,
-                    gtk: info.gtk || "320305.131321201",
+                    token: segs[0].trim(),
+                    gtk: (segs[1] && segs[1].trim()) ? segs[1].trim() : "320305.131321201",
+                    cookie: segs[2] ? segs[2].trim() : "",
                     expiresAt: Date.now() + 1800000
                 };
             }
         }
     } catch (e) {}
+    finally {
+        if (browser && browser.close) {
+            try { browser.close(); } catch (e2) {}
+        }
+    }
     return null;
 }
 
@@ -387,13 +446,17 @@ function tryBaseTrans(chunk, srcLang, toLang, auth) {
     var sign = baiduSign(chunk, auth.gtk);
     var res = fetch("https://fanyi.baidu.com/basetrans", {
         method: "POST",
-        headers: {
-            "User-Agent": BAIDU_MOBILE_UA,
-            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-            "Origin": "https://fanyi.baidu.com",
-            "Referer": "https://fanyi.baidu.com/",
-            "X-Requested-With": "XMLHttpRequest"
-        },
+        headers: (function () {
+            var h = {
+                "User-Agent": BAIDU_MOBILE_UA,
+                "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                "Origin": "https://fanyi.baidu.com",
+                "Referer": "https://fanyi.baidu.com/",
+                "X-Requested-With": "XMLHttpRequest"
+            };
+            if (auth && auth.cookie) h["Cookie"] = auth.cookie;
+            return h;
+        })(),
         body: {
             from: srcLang,
             to: toLang,
