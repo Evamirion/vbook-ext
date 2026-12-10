@@ -6,7 +6,7 @@ function execute(url) {
     if (m) baseNovel = m[1];
 
     var doc = fetchDoc(baseNovel);
-    if (!doc) return null;
+    if (!doc) return Response.error("Không tải được mục lục (Cloudflare).");
 
     var maxPage = 1;
     var pgLinks = doc.select(".pagination a, a[href*='?page=']");
@@ -18,6 +18,28 @@ function execute(url) {
                 var num = parseInt(pm[1], 10);
                 if (num > maxPage) maxPage = num;
             }
+        }
+    }
+
+    // Kiểm tra xem truyện có đánh số chương tuần tự /novel/slug/1..N không
+    var chapLinks = doc.select("a.chapter_link");
+    var nums = [];
+    for (var j = 0; j < chapLinks.size(); j++) {
+        var chHref = String(chapLinks.get(j).attr("href") || "").split("#")[0].split("?")[0].replace(/\/+$/, "");
+        var cm = chHref.match(/\/novel\/[^\/]+\/(\d+)$/i);
+        if (cm) {
+            nums.push(parseInt(cm[1], 10));
+        }
+    }
+
+    // Nếu truyện nhiều trang (> 5 trang) và URL chương đánh số tuần tự, tạo danh sách thẳng từ 1..maxNum để tránh Cloudflare chặn giữa chừng
+    if (maxPage > 5 && nums.length >= 10 && nums.length === chapLinks.size()) {
+        var maxNum = nums[0];
+        for (var k = 1; k < nums.length; k++) {
+            if (nums[k] > maxNum) maxNum = nums[k];
+        }
+        if (maxNum >= 30) {
+            return Response.success([baseNovel + "?__synth=" + maxNum]);
         }
     }
 

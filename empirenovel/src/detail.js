@@ -55,7 +55,7 @@ function execute(url) {
     }
 
     var genres = [];
-    var tagEls = doc.select("a[itemprop='genre'], a[href*='/genre/'], a[href*='/genres/'], a[href*='/tag/'], div.col-sm ul a");
+    var tagEls = doc.select("a[itemprop='genre'], a[href*='/genre/'], a[href*='/genres/'], a[href*='/tag/']");
     var seenG = {};
     for (var i = 0; i < tagEls.size(); i++) {
         var tagEl = tagEls.get(i);

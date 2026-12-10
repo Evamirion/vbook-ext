@@ -2,7 +2,7 @@
   "metadata": {
     "name": "EmpireNovel",
     "author": "Vearn",
-    "version": 5,
+    "version": 9,
     "source": "https://www.empirenovel.com/",
     "regexp": "(www\\.|m\\.)?empirenovel\\.com/novel/[a-zA-Z0-9_-]+(/\\d+)?",
     "description": "Đọc truyện tiếng Anh trên https://www.empirenovel.com/",
@@ -13,7 +13,6 @@
   "script": {
     "home": "home.js",
     "detail": "detail.js",
-    "page": "page.js",
     "toc": "toc.js",
     "chap": "chap.js",
     "search": "search.js"
