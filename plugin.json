@@ -197,6 +197,17 @@
         "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/yandex/icon.png",
         "description": "Dịch truyện miễn phí bằng Yandex Translate (không cần API key), tự động áp dụng dữ liệu Name của truyện.",
         "type": "translate"
+        },
+        {
+        "name": "Empire Novel",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/empirenovel/empirenovel.zip",
+        "version": 5,
+        "source": "https://www.empirenovel.com/",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/empirenovel/icon.png",
+        "description": "Đọc truyện trên trang https://www.empirenovel.com/",
+        "type": "english_novel",
+        "locale": "en_US"
         }
     ]
 }
