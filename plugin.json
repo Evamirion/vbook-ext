@@ -159,16 +159,6 @@
         "locale": "zh_CN"
         },
         {
-        "name": "Baidu Translate",
-        "author": "Vearn",
-        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/baidu/baidu.zip",
-        "version": 7,
-        "source": "https://fanyi.baidu.com",
-        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/baidu/icon.png",
-        "description": "Dịch truyện miễn phí bằng Baidu Translate (không cần API key), tự động áp dụng dữ liệu Name của truyện.",
-        "type": "translate"
-        },
-        {
         "name": "Bing Translate",
         "author": "Vearn",
         "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/bing/bing.zip",
