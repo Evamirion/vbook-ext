@@ -1,11 +1,12 @@
 var BING_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0";
 var CACHE_KEY = "bing_translator_auth_v1";
 
-function isSettingEnabled(key, legacyVal) {
-    var val = "";
+function isSettingEnabled(key, legacyVal, defaultEnabled) {
+    var defStr = defaultEnabled === false ? "Tắt" : "Bật";
+    var val = defStr;
     if (typeof localConfig !== "undefined" && localConfig.getItem) {
-        var v = localConfig.getItem(key, "Bật");
-        if (v !== null && v !== undefined) val = String(v);
+        var v = localConfig.getItem(key, defStr);
+        if (v !== null && v !== undefined && String(v) !== "") val = String(v);
     } else if (legacyVal !== undefined) {
         val = String(legacyVal);
     }
@@ -14,11 +15,23 @@ function isSettingEnabled(key, legacyVal) {
 }
 
 function isBookNamesEnabled() {
-    return isSettingEnabled("USE_BOOK_NAMES", typeof USE_BOOK_NAMES !== "undefined" ? USE_BOOK_NAMES : undefined);
+    return isSettingEnabled("USE_BOOK_NAMES", typeof USE_BOOK_NAMES !== "undefined" ? USE_BOOK_NAMES : undefined, true);
 }
 
 function isBookVietPhraseEnabled() {
-    return isSettingEnabled("USE_BOOK_VIETPHRASE", typeof USE_BOOK_VIETPHRASE !== "undefined" ? USE_BOOK_VIETPHRASE : undefined);
+    return isSettingEnabled("USE_BOOK_VIETPHRASE", typeof USE_BOOK_VIETPHRASE !== "undefined" ? USE_BOOK_VIETPHRASE : undefined, true);
+}
+
+function isCommonNamesEnabled() {
+    return isSettingEnabled("USE_COMMON_NAMES", typeof USE_COMMON_NAMES !== "undefined" ? USE_COMMON_NAMES : undefined, true);
+}
+
+function isQtDictEnabled() {
+    return isSettingEnabled("USE_QT_DICT", typeof USE_QT_DICT !== "undefined" ? USE_QT_DICT : undefined, false);
+}
+
+function isForceVietnameseEnabled() {
+    return isSettingEnabled("FORCE_VIETNAMESE", typeof FORCE_VIETNAMESE !== "undefined" ? FORCE_VIETNAMESE : undefined, true);
 }
 
 function firstMeaning(val) {
@@ -31,51 +44,82 @@ function firstMeaning(val) {
     return s;
 }
 
-function collectBookAnchors() {
+function collectBookAnchors(sourceText) {
     var useNames = isBookNamesEnabled();
     var useVp = isBookVietPhraseEnabled();
-    if (!useNames && !useVp) return [];
+    var useCommonNames = isCommonNamesEnabled();
+    var useQtDict = isQtDictEnabled();
+    if (!useNames && !useVp && !useCommonNames && !useQtDict) return [];
     var merged = {};
-    if (typeof localBook === "undefined" || !localBook) return [];
-    if (useVp) {
+
+    if ((useCommonNames || useQtDict) && sourceText && typeof Qt !== "undefined" && Qt.translate && /[\u4e00-\u9fff]/.test(sourceText)) {
         try {
-            if (localBook.getQtVietPhrases) {
-                var vp = localBook.getQtVietPhrases();
-                if (vp) {
-                    for (var k0 in vp) {
-                        if (Object.prototype.hasOwnProperty.call(vp, k0) && vp[k0]) {
-                            merged[k0] = firstMeaning(vp[k0]);
+            var lines = String(sourceText).split("\n");
+            for (var li = 0; li < lines.length; li++) {
+                var line = lines[li];
+                if (!line || !/[\u4e00-\u9fff]/.test(line)) continue;
+                var qtRes = Qt.translate(line, "vp");
+                if (qtRes && qtRes.translateText && qtRes.segments && qtRes.segments.length) {
+                    var tText = String(qtRes.translateText);
+                    for (var si = 0; si < qtRes.segments.length; si++) {
+                        var seg = qtRes.segments[si];
+                        var isNameSeg = (seg.type === 2 && useCommonNames);
+                        var isVpSeg = (seg.type === 1 && useQtDict);
+                        if (!isNameSeg && !isVpSeg) continue;
+                        var srcWord = line.substr(seg.srcStart, seg.srcLen);
+                        var transWord = firstMeaning(tText.substr(seg.transStart, seg.transLen));
+                        if (srcWord && srcWord.length >= 2 && /[\u4e00-\u9fff]/.test(srcWord) && transWord) {
+                            if (isNameSeg || !merged[srcWord]) {
+                                merged[srcWord] = transWord;
+                            }
                         }
                     }
                 }
             }
         } catch (e) {}
     }
-    if (useNames) {
-        try {
-            if (localBook.getQtNames) {
-                var qtNames = localBook.getQtNames();
-                if (qtNames) {
-                    for (var k1 in qtNames) {
-                        if (Object.prototype.hasOwnProperty.call(qtNames, k1) && qtNames[k1]) {
-                            merged[k1] = firstMeaning(qtNames[k1]);
+
+    if (typeof localBook !== "undefined" && localBook) {
+        if (useVp) {
+            try {
+                if (localBook.getQtVietPhrases) {
+                    var vp = localBook.getQtVietPhrases();
+                    if (vp) {
+                        for (var k0 in vp) {
+                            if (Object.prototype.hasOwnProperty.call(vp, k0) && vp[k0]) {
+                                merged[k0] = firstMeaning(vp[k0]);
+                            }
                         }
                     }
                 }
-            }
-        } catch (e) {}
-        try {
-            if (localBook.getNames) {
-                var bookNames = localBook.getNames();
-                if (bookNames) {
-                    for (var k2 in bookNames) {
-                        if (Object.prototype.hasOwnProperty.call(bookNames, k2) && bookNames[k2]) {
-                            merged[k2] = firstMeaning(bookNames[k2]);
+            } catch (e) {}
+        }
+        if (useNames) {
+            try {
+                if (localBook.getQtNames) {
+                    var qtNames = localBook.getQtNames();
+                    if (qtNames) {
+                        for (var k1 in qtNames) {
+                            if (Object.prototype.hasOwnProperty.call(qtNames, k1) && qtNames[k1]) {
+                                merged[k1] = firstMeaning(qtNames[k1]);
+                            }
                         }
                     }
                 }
-            }
-        } catch (e) {}
+            } catch (e) {}
+            try {
+                if (localBook.getNames) {
+                    var bookNames = localBook.getNames();
+                    if (bookNames) {
+                        for (var k2 in bookNames) {
+                            if (Object.prototype.hasOwnProperty.call(bookNames, k2) && bookNames[k2]) {
+                                merged[k2] = firstMeaning(bookNames[k2]);
+                            }
+                        }
+                    }
+                }
+            } catch (e) {}
+        }
     }
 
     var entries = [];
@@ -99,7 +143,7 @@ function pad3(num) {
 }
 
 function applyNamePlaceholders(text) {
-    var entries = collectBookAnchors();
+    var entries = collectBookAnchors(text);
     if (entries.length === 0) {
         return { text: text, map: null };
     }
@@ -337,6 +381,9 @@ function execute(text, from, to, source, model, style) {
     }
     var fromLang = normalizeLang(from, true);
     var toLang = normalizeLang(to, false);
+    if (isForceVietnameseEnabled() && (!to || /^(auto|auto-detect|en|eng|en-us|en-gb)$/i.test(String(to).trim()))) {
+        toLang = "vi";
+    }
     var prep = applyNamePlaceholders(String(text));
     var chunks = splitText(prep.text, 950);
     var out = [];

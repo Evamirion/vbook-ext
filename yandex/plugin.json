@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Yandex Translate",
     "author": "Vearn",
-    "version": 9,
+    "version": 10,
     "source": "https://translate.yandex.com/",
     "description": "Dịch truyện miễn phí bằng Yandex Translate (không cần API key), tách câu tránh sót tiếng Anh và tự động neo Name, VietPhrase riêng của truyện.",
     "language": "javascript",
@@ -31,6 +31,36 @@
     "USE_BOOK_VIETPHRASE": {
       "title": "Dùng VietPhrase riêng khi dịch",
       "subtitle": "Áp dụng từ vựng VietPhrase riêng của truyện làm neo khi dịch.",
+      "mode": "select",
+      "default": "Bật",
+      "values": [
+        "Bật",
+        "Tắt"
+      ]
+    },
+    "USE_COMMON_NAMES": {
+      "title": "Dùng Name chung (từ điển QT)",
+      "subtitle": "Áp dụng Name chung trong từ điển Quick Translator của vBook làm neo khi dịch truyện Trung.",
+      "mode": "select",
+      "default": "Bật",
+      "values": [
+        "Bật",
+        "Tắt"
+      ]
+    },
+    "USE_QT_DICT": {
+      "title": "Dùng từ điển VietPhrase chung (QT)",
+      "subtitle": "Áp dụng cụm từ trong từ điển VietPhrase chung của vBook làm neo khi dịch truyện Trung.",
+      "mode": "select",
+      "default": "Tắt",
+      "values": [
+        "Bật",
+        "Tắt"
+      ]
+    },
+    "FORCE_VIETNAMESE": {
+      "title": "Mặc định dịch sang Tiếng Việt",
+      "subtitle": "Tự động dịch sang Tiếng Việt khi app đặt ngôn ngữ đích mặc định là English (tắt nếu muốn dịch sang tiếng Anh).",
       "mode": "select",
       "default": "Bật",
       "values": [
