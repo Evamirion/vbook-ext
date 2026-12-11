@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Google Translate (Name)",
     "author": "Vearn",
-    "version": 6,
+    "version": 7,
     "source": "https://translate.google.com/",
     "description": "Dịch truyện miễn phí bằng Google Translate (không cần API key), tự động neo Name và VietPhrase riêng của truyện.",
     "language": "javascript",

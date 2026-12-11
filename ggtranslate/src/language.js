@@ -1,5 +1,14 @@
+function isForceVietnamese() {
+    var val = "Bật";
+    if (typeof FORCE_VIETNAMESE !== "undefined" && FORCE_VIETNAMESE !== null && String(FORCE_VIETNAMESE) !== "") {
+        val = String(FORCE_VIETNAMESE);
+    }
+    var lower = val.toLowerCase();
+    return lower !== "tắt" && lower !== "off" && lower !== "false" && lower !== "0";
+}
+
 function execute() {
-    return Response.success([
+    var langs = [
         { id: "vi", name: "Tiếng Việt" },
         { id: "zh-CN", name: "Tiếng Trung (Giản thể)" },
         { id: "zh-TW", name: "Tiếng Trung (Phồn thể)" },
@@ -20,5 +29,13 @@ function execute() {
         { id: "my", name: "Tiếng Myanmar" },
         { id: "km", name: "Tiếng Khmer" },
         { id: "lo", name: "Tiếng Lào" }
-    ]);
+    ];
+    if (isForceVietnamese()) {
+        for (var i = 0; i < langs.length; i++) {
+            if (langs[i].id !== "vi") {
+                langs[i].type = "from";
+            }
+        }
+    }
+    return Response.success(langs);
 }

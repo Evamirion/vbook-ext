@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Baidu Translate",
     "author": "Vearn",
-    "version": 8,
+    "version": 9,
     "source": "https://fanyi.baidu.com",
     "description": "Dịch truyện miễn phí bằng Baidu Translate (không cần API key), tự động neo Name và VietPhrase riêng của truyện.",
     "language": "javascript",

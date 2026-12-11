@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Bing Translate",
     "author": "Vearn",
-    "version": 8,
+    "version": 9,
     "source": "https://www.bing.com/translator",
     "description": "Dịch truyện miễn phí bằng Bing Translator (không cần API key), tự động neo Name và VietPhrase riêng của truyện.",
     "language": "javascript",

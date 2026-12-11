@@ -5,11 +5,11 @@ var CACHE_KEY = "baidu_fanyi_auth_v2";
 function isSettingEnabled(key, legacyVal, defaultEnabled) {
     var defStr = defaultEnabled === false ? "Tắt" : "Bật";
     var val = defStr;
-    if (typeof localConfig !== "undefined" && localConfig.getItem) {
+    if (legacyVal !== undefined && legacyVal !== null && String(legacyVal) !== "") {
+        val = String(legacyVal);
+    } else if (typeof localConfig !== "undefined" && localConfig.getItem) {
         var v = localConfig.getItem(key, defStr);
         if (v !== null && v !== undefined && String(v) !== "") val = String(v);
-    } else if (legacyVal !== undefined) {
-        val = String(legacyVal);
     }
     var lower = val.toLowerCase();
     return lower !== "tắt" && lower !== "off" && lower !== "false" && lower !== "0";

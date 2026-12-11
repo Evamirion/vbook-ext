@@ -4,11 +4,11 @@ var REVERSO_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (
 function isSettingEnabled(key, legacyVal, defaultEnabled) {
     var defStr = defaultEnabled === false ? "Tắt" : "Bật";
     var val = defStr;
-    if (typeof localConfig !== "undefined" && localConfig.getItem) {
+    if (legacyVal !== undefined && legacyVal !== null && String(legacyVal) !== "") {
+        val = String(legacyVal);
+    } else if (typeof localConfig !== "undefined" && localConfig.getItem) {
         var v = localConfig.getItem(key, defStr);
         if (v !== null && v !== undefined && String(v) !== "") val = String(v);
-    } else if (legacyVal !== undefined) {
-        val = String(legacyVal);
     }
     var lower = val.toLowerCase();
     return lower !== "tắt" && lower !== "off" && lower !== "false" && lower !== "0";
