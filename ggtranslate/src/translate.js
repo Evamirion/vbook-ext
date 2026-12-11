@@ -204,38 +204,44 @@ function normalizeLang(lang, isSource) {
     return lang;
 }
 
-function translateChunk(chunk, fromLang, toLang) {
-    var res = fetch(GOOGLE_API, {
-        method: "POST",
+function requestGoogle(apiUrl, clientName, chunk, fromLang, toLang, usePost) {
+    var opts = {
+        method: usePost ? "POST" : "GET",
         headers: {
-            "User-Agent": GOOGLE_UA,
-            "Content-Type": "application/x-www-form-urlencoded;charset=utf-8"
-        },
-        queries: {
-            client: "gtx",
+            "User-Agent": GOOGLE_UA
+        }
+    };
+    if (usePost) {
+        opts.headers["Content-Type"] = "application/x-www-form-urlencoded;charset=utf-8";
+        opts.queries = {
+            client: clientName,
             sl: fromLang,
             tl: toLang,
             dt: "t"
-        },
-        body: {
+        };
+        opts.body = {
             q: chunk
-        }
-    });
-
-    if (!res) {
-        return { error: "Không kết nối được tới Google Translate." };
+        };
+    } else {
+        opts.queries = {
+            client: clientName,
+            sl: fromLang,
+            tl: toLang,
+            dt: "t",
+            q: chunk
+        };
     }
-    if (!res.ok) {
-        return { error: "Google Translate trả về lỗi HTTP " + res.status };
-    }
+    return fetch(apiUrl, opts);
+}
 
+function parseGoogleResponse(res) {
+    if (!res || !res.ok) return null;
     var data = null;
     try {
         data = res.json();
     } catch (e) {
         data = null;
     }
-
     if (data && data[0] && data[0].length > 0) {
         var out = "";
         for (var i = 0; i < data[0].length; i++) {
@@ -243,10 +249,35 @@ function translateChunk(chunk, fromLang, toLang) {
                 out += data[0][i][0];
             }
         }
-        return { text: out };
+        return out;
     }
+    return null;
+}
 
-    return { error: "Không đọc được kết quả dịch từ Google Translate." };
+function translateChunk(chunk, fromLang, toLang) {
+    var attempts = [
+        [GOOGLE_API, "gtx", false],
+        ["https://translate.google.com/translate_a/single", "gtx", false],
+        [GOOGLE_API, "dict-chrome-ex", false],
+        [GOOGLE_API, "gtx", true]
+    ];
+    var lastStatus = 0;
+    for (var i = 0; i < attempts.length; i++) {
+        var a = attempts[i];
+        var res = requestGoogle(a[0], a[1], chunk, fromLang, toLang, a[2]);
+        if (res && res.ok) {
+            var parsed = parseGoogleResponse(res);
+            if (parsed !== null) {
+                return { text: parsed };
+            }
+        } else if (res && res.status) {
+            lastStatus = res.status;
+        }
+    }
+    if (!lastStatus) {
+        return { error: "Không kết nối được tới Google Translate." };
+    }
+    return { error: "Google Translate trả về lỗi HTTP " + lastStatus };
 }
 
 function splitText(text, maxLen) {
@@ -291,7 +322,7 @@ function execute(text, from, to, source, model, style) {
         toLang = "vi";
     }
     var prep = applyNamePlaceholders(String(text));
-    var chunks = splitText(prep.text, 4000);
+    var chunks = splitText(prep.text, 900);
     var out = [];
 
     for (var i = 0; i < chunks.length; i++) {
