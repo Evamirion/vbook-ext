@@ -182,7 +182,7 @@
         "name": "Google Translate (Name)",
         "author": "Vearn",
         "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/ggtranslate/ggtranslate.zip",
-        "version": 7,
+        "version": 8,
         "source": "https://translate.google.com/",
         "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/ggtranslate/icon.png",
         "description": "Dịch truyện miễn phí bằng Google Translate (không cần API key), tự động áp dụng dữ liệu Name của truyện.",
