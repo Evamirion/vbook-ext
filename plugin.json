@@ -218,6 +218,17 @@
         "description": "Đọc truyện trên trang https://www.empirenovel.com/",
         "type": "english_novel",
         "locale": "en_US"
+        },
+        {
+        "name": "czbook",
+        "author": "Vearn",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/czbook/czbook.zip",
+        "version": 1,
+        "source": "https://czbook.net",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/czbook/icon.png",
+        "description": "czbook",
+        "type": "chinese_novel",
+        "locale": "zh_CN"
         }
     ]
 }
