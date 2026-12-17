@@ -220,13 +220,13 @@
         "locale": "en_US"
         },
         {
-        "name": "czbook",
+        "name": "czbooks",
         "author": "Vearn",
-        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/czbook/czbook.zip",
+        "path": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/czbooks/czbooks.zip",
         "version": 1,
-        "source": "https://czbook.net",
-        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/czbook/icon.png",
-        "description": "czbook",
+        "source": "https://czbooks.net",
+        "icon": "https://raw.githubusercontent.com/Evamirion/vbook-ext/refs/heads/main/czbooks/icon.png",
+        "description": "czbooks",
         "type": "chinese_novel",
         "locale": "zh_CN"
         }
